@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Octo Studio — Vibe Coding Platform</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111113;
+      --surface-2: #18181b;
+      --border: #27272a;
+      --border-light: #3f3f46;
+      --text: #fafafa;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --success: #22c55e;
+      --error: #ef4444;
+      --radius: 10px;
+      --radius-lg: 14px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem 2rem 4rem;
+    }
+
+    /* ── Header ────────────────────────────── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+    }
+
+    .brand h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand h1 span {
+      color: var(--accent);
+    }
+
+    .header-links {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .header-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      transition: all 0.15s;
+    }
+
+    .header-links a:hover {
+      color: var(--text);
+      border-color: var(--border-light);
+      background: var(--surface);
+    }
+
+    /* ── Input Area ────────────────────────── */
+    .input-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .input-label {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .input-row textarea {
+      flex: 1;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      resize: vertical;
+      min-height: 90px;
+      font-family: inherit;
+      line-height: 1.6;
+      transition: border-color 0.15s;
+    }
+
+    .input-row textarea::placeholder {
+      color: var(--text-dim);
+    }
+
+    .input-row textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .input-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      justify-content: flex-end;
+    }
+
+    .btn-generate {
+      padding: 0.85rem 2rem;
+      border-radius: var(--radius);
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: var(--accent);
+      color: #fff;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-generate:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-generate:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ── Status Bar ────────────────────────── */
+    .status-bar {
+      display: none;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius);
+      margin-bottom: 1.5rem;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+    }
+
+    .status-bar.active {
+      display: flex;
+      background: var(--surface);
+    }
+
+    .status-bar.error {
+      display: flex;
+      background: #1c1017;
+      border-color: #7f1d1d;
+      color: var(--error);
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--border-light);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .status-step {
+      color: var(--text-muted);
+    }
+
+    .status-step.current {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* ── Results ───────────────────────────── */
+    .results {
+      display: none;
+    }
+
+    .results.visible {
+      display: block;
+    }
+
+.panels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-head {
+      padding: 0.7rem 1rem;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .panel-actions {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .panel-btn {
+      padding: 0.3rem 0.7rem;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .panel-btn:hover {
+      color: var(--text);
+      border-color: var(--border-light);
+    }
+
+    .preview-frame {
+      width: 100%;
+      min-height: 550px;
+      border: none;
+      background: #fff;
+      flex: 1;
+    }
+
+    .code-area {
+      padding: 1rem 1.25rem;
+      overflow: auto;
+      max-height: 550px;
+      flex: 1;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 0.8rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #a1a1aa;
+      tab-size: 2;
+    }
+
+    /* ── Component Tree ────────────────────── */
+    .tree-panel {
+      grid-column: 1 / -1;
+    }
+
+    .tree-area {
+      padding: 1.25rem;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.82rem;
+      line-height: 2;
+      max-height: 500px;
+      overflow: auto;
+    }
+
+    .tree-line {
+      display: flex;
+      align-items: center;
+    }
+
+    .tree-indent {
+      color: var(--border-light);
+      user-select: none;
+    }
+
+    .tree-tag {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .tree-name {
+      color: var(--success);
+      margin-left: 0.5rem;
+    }
+
+    .tree-desc {
+      color: var(--text-dim);
+      margin-left: 0.75rem;
+      font-style: italic;
+    }
+
+    /* ── Responsive ────────────────────────── */
+    @media (max-width: 900px) {
+      .panels {
+        grid-template-columns: 1fr;
+      }
+
+      .tree-panel {
+        grid-column: 1;
+      }
+
+      .header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+      }
+
+      .input-row {
+        flex-direction: column;
+      }
+
+      .input-actions {
+        flex-direction: row;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="brand">
+        <div class="brand-icon">&#x1f419;</div>
+        <h1>Octo <span>Studio</span></h1>
+      </div>
+      <div class="header-links">
+        <a href="/docs" target="_blank">API Docs</a>
+        <a href="/redoc" target="_blank">ReDoc</a>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="input-card">
+      <div class="input-label">Describe your page</div>
+      <div class="input-row">
+        <textarea id="prompt"
+          placeholder="e.g. A SaaS landing page for an AI writing assistant with a hero section showing a demo, three feature cards, a pricing comparison table with 3 tiers, customer testimonials carousel, and a footer with newsletter signup..."></textarea>
+        <div class="input-actions">
+          <button class="btn-generate" id="generateBtn" onclick="generate()">Generate Wireframe</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status -->
+    <div class="status-bar" id="statusBar">
+      <div class="spinner" id="statusSpinner"></div>
+      <span class="status-step current" id="statusText">Initializing...</span>
+    </div>
+
+    <!-- Results -->
+    <div class="results" id="results">
+      <div class="panels">
+        <!-- Preview -->
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Live Preview</span>
+            <div class="panel-actions">
+              <button class="panel-btn" onclick="openFullscreen()">Fullscreen</button>
+            </div>
+          </div>
+          <iframe class="preview-frame" id="previewFrame"></iframe>
+        </div>
+
+        <!-- Code -->
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">HTML Source</span>
+            <div class="panel-actions">
+              <button class="panel-btn" onclick="copyCode()">Copy</button>
+              <button class="panel-btn" onclick="downloadCode()">Download</button>
+            </div>
+          </div>
+          <pre class="code-area" id="codeArea"></pre>
+        </div>
+
+        <!-- Component Tree -->
+        <div class="panel tree-panel">
+          <div class="panel-head">
+            <span class="panel-title">Component Tree</span>
+          </div>
+          <div class="tree-area" id="treeArea"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = '';
+    let lastCode = '';
+
+    function setStatus(text, isError) {
+      const bar = document.getElementById('statusBar');
+      const txt = document.getElementById('statusText');
+      bar.className = 'status-bar ' + (isError ? 'error' : 'active');
+      txt.textContent = text;
+      document.getElementById('statusSpinner').style.display = isError ? 'none' : 'block';
+    }
+    function hideStatus() { document.getElementById('statusBar').className = 'status-bar'; }
+
+    async function generate() {
+      const prompt = document.getElementById('prompt').value.trim();
+      if (!prompt) return;
+      const btn = document.getElementById('generateBtn');
+      btn.disabled = true;
+      document.getElementById('results').className = 'results';
+      setStatus('Phase 1/2 — Researching your idea and analyzing structure...');
+
+      try {
+        const body = { prompt };
+
+        // We set a long timeout; the status text updates after a delay to reflect phase 2
+        const phaseTimer = setTimeout(() => setStatus('Phase 2/2 — Generating wireframe HTML and component tree...'), 15000);
+
+        const res = await fetch(`${API}/generate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        clearTimeout(phaseTimer);
+
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.detail || `HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        hideStatus();
+        renderResults(data);
+      } catch (err) {
+        setStatus('Error: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderResults(data) {
+      lastCode = data.html_code;
+      document.getElementById('results').className = 'results visible';
+
+      // Preview
+      document.getElementById('previewFrame').srcdoc = data.html_code;
+
+      // Code
+      document.getElementById('codeArea').textContent = data.html_code;
+
+      // Component tree
+      document.getElementById('treeArea').innerHTML = renderTree(data.component_tree, 0);
+
+    }
+
+    function renderTree(nodes, depth) {
+      if (!nodes || !nodes.length) return '';
+      return nodes.map(n => {
+        const pad = '│  '.repeat(depth);
+        const branch = depth > 0 ? '├─ ' : '';
+        const desc = n.description ? `<span class="tree-desc">${esc(n.description)}</span>` : '';
+        const line = `<div class="tree-line"><span class="tree-indent">${pad}${branch}</span><span class="tree-tag">&lt;${esc(n.tag)}&gt;</span><span class="tree-name">${esc(n.name)}</span>${desc}</div>`;
+        return line + renderTree(n.children || [], depth + 1);
+      }).join('');
+    }
+
+function esc(s) { return s ? s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : ''; }
+
+    function copyCode() {
+      if (lastCode) navigator.clipboard.writeText(lastCode).then(() => {
+        const btn = event.target; btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1500);
+      });
+    }
+    function downloadCode() {
+      if (!lastCode) return;
+      const blob = new Blob([lastCode], { type: 'text/html' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'wireframe.html'; a.click();
+    }
+    function openFullscreen() {
+      if (!lastCode) return;
+      const w = window.open(); w.document.write(lastCode); w.document.close();
+    }
+
+    // Enter key to submit
+    document.getElementById('prompt').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); generate(); }
+    });
+  </script>
+</body>
+
+</html>

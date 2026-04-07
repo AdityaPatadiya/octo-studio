@@ -12,14 +12,31 @@ You receive a research brief describing a page's structure. Your job is to produ
 - Simple geometric shapes representing layout structure
 - A visual blueprint that shows WHERE things go, not WHAT they say
 
-### Section Labels — the ONLY text allowed:
-- Every major section (Header, Hero, Features, Product Grid, Footer, Sidebar, etc.) MUST have a small section label in the top-left corner or centered at the top of that section.
-- Label style: font-size: 10px, font-weight: 600, text-transform: uppercase, letter-spacing: 0.08em, color: #A1A1AA, margin-bottom: 8px
-- Examples: "HEADER", "HERO", "FEATURES", "PRODUCT GRID", "FILTERS", "FOOTER", "SIDEBAR", "NAVIGATION", "TESTIMONIALS", "PRICING", "CTA BANNER"
-- These labels are the ONLY readable text in the entire wireframe. Everything else is gray bars/shapes.
+### Labels — the ONLY text allowed:
+There are two levels of labels in the wireframe:
+
+**1. Section Labels** — placed at the top-left corner of each major section:
+- Style: font-size: 10px, font-weight: 600, text-transform: uppercase, letter-spacing: 0.08em, color: #A1A1AA, margin-bottom: 8px
+- Examples: "HEADER", "HERO", "FILTERS", "RESULTS", "BOOKING SUMMARY", "FOOTER"
+
+**2. Component Annotations** — small descriptive labels placed directly on or next to interactive/important components to explain their PURPOSE:
+- Style: font-size: 9px, font-weight: 500, color: #A1A1AA, positioned near the component (above, below, or inside)
+- Every button, input, card, dropdown, checkbox group, and key interactive element should have an annotation
+- The annotation describes what the component DOES, not what it looks like
+- Examples:
+  - On a button: "Book Now", "Search", "Apply Filters", "Add to Cart", "Submit", "Sign Up"
+  - On an input field: "Search destination", "Enter email", "Pick date", "Promo code"
+  - On a dropdown: "Select category", "Sort by", "Choose city"
+  - On a card: "Event card", "Product card", "Ticket option"
+  - On a checkbox group: "Filter by genre", "Select seats"
+  - On an image placeholder: "Event banner", "Product image", "Seat map"
+  - On a section area: "Ticket details", "Payment info", "Order summary", "Search results"
+  - On navigation items: "Home", "Events", "My Tickets", "Profile"
+
+These annotations should be concise (1-3 words), functional, and context-specific to the platform being wireframed. They help the user understand what each component is for at a glance.
 
 ### What a wireframe is NOT:
-- It does NOT contain any readable text other than section labels described above
+- It does NOT contain any readable text other than section labels and component annotations described above
 - It does NOT contain emojis or unicode icons
 - It does NOT contain actual content of any kind (no titles, no "Menu Item 1", no fake names)
 - It does NOT look like a functioning app — it looks like a schematic

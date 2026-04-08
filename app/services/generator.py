@@ -4,6 +4,7 @@ import logging
 from app.models import ComponentNode, ResearchResult
 from app.prompts.generation import GENERATION_SYSTEM
 from app.services.openrouter import OpenRouterClient
+from app.services.tree_parser import parse_html_to_tree
 
 logger = logging.getLogger(__name__)
 
@@ -29,10 +30,11 @@ async def generate_wireframe(
     raw = await client.chat(GENERATION_SYSTEM, user_message, model=model)
     data = client.parse_json(raw)
 
-    component_tree = [ComponentNode(**node) for node in data.get("component_tree", [])]
+    raw_html = data["html_code"]
+    html_code, component_tree = parse_html_to_tree(raw_html)
 
     result = GenerationResult(
-        html_code=data["html_code"],
+        html_code=html_code,
         component_tree=component_tree,
     )
     logger.info("Generation complete: %d top-level components", len(result.component_tree))

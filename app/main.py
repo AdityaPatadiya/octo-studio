@@ -5,8 +5,12 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 
+from contextlib import asynccontextmanager
+
 from app.config import get_settings
+from app.database import connect_db, close_db
 from app.routers.generate import router as generate_router
+from app.routers.wireframes import router as wireframes_router
 
 # ── Logging ─────────────────────────────────────────────────────────
 
@@ -21,7 +25,16 @@ logger = logging.getLogger("octo-studio")
 
 settings = get_settings()
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await connect_db()
+    yield
+    await close_db()
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title=settings.app_name,
     version=settings.app_version,
     description=(
@@ -64,6 +77,7 @@ async def log_requests(request: Request, call_next):
 # ── Routers ─────────────────────────────────────────────────────────
 
 app.include_router(generate_router)
+app.include_router(wireframes_router)
 
 
 # ── UI ──────────────────────────────────────────────────────────────

@@ -309,44 +309,166 @@
       tab-size: 2;
     }
 
-    /* ── Component Tree ────────────────────── */
+    /* ── Component Tree (horizontal) ───────── */
     .tree-panel {
       grid-column: 1 / -1;
     }
 
     .tree-area {
       padding: 1.25rem;
-      font-family: 'SF Mono', 'Fira Code', monospace;
-      font-size: 0.82rem;
-      line-height: 2;
-      max-height: 500px;
       overflow: auto;
+      max-height: 500px;
     }
 
-    .tree-line {
+    /* Each node + its children sit in a horizontal row */
+    .tree-node {
       display: flex;
       align-items: center;
     }
 
-    .tree-indent {
-      color: var(--border-light);
-      user-select: none;
+    /* The box label for a single node */
+    .tree-box {
+      border: 1.5px solid var(--border-light);
+      border-radius: 4px;
+      padding: 0.3rem 0.7rem;
+      white-space: nowrap;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.78rem;
+      background: var(--surface);
+      flex-shrink: 0;
     }
 
-    .tree-tag {
+    .tree-box .tree-tag {
       color: var(--accent);
-      font-weight: 500;
+      font-weight: 600;
     }
 
-    .tree-name {
+    .tree-box .tree-name {
       color: var(--success);
-      margin-left: 0.5rem;
+      margin-left: 0.35rem;
     }
 
-    .tree-desc {
-      color: var(--text-dim);
-      margin-left: 0.75rem;
+    .tree-box .tree-label {
+      color: var(--text-muted);
+      margin-left: 0.5rem;
       font-style: italic;
+      font-weight: 400;
+    }
+
+    .tree-box .tree-id {
+      color: var(--text-dim);
+      margin-left: 0.4rem;
+      font-size: 0.7rem;
+      opacity: 0.6;
+    }
+
+    .tree-box .tree-id::before {
+      content: '#';
+    }
+
+    /* Vertical stack of children */
+    .tree-children {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      margin-left: 0;
+    }
+
+    .tree-children > .tree-child {
+      display: flex;
+      align-items: center;
+      position: relative;
+      padding: 6px 0;
+    }
+
+    /* Horizontal connector line from vertical bar to child box */
+    .tree-child::before {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      border-top: 1.5px solid var(--border-light);
+      flex-shrink: 0;
+    }
+
+    /* Vertical bar connecting siblings */
+    .tree-children::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      border-left: 1.5px solid var(--border-light);
+    }
+
+    /* Clip the vertical bar: starts at first child center, ends at last child center */
+    .tree-children[data-count="1"]::after {
+      top: 50%;
+      bottom: 50%;
+    }
+
+    .tree-children:not([data-count="1"])::after {
+      top: calc(6px + 0.78rem * 0.7);   /* first child vertical center approx */
+      bottom: calc(6px + 0.78rem * 0.7);
+    }
+
+    /* Horizontal connector from parent box to children group */
+    .tree-connector {
+      width: 20px;
+      border-top: 1.5px solid var(--border-light);
+      flex-shrink: 0;
+      align-self: center;
+    }
+
+    /* ── Element Tooltip ────────────────────── */
+    .panel {
+      position: relative;
+    }
+
+    .element-tooltip {
+      display: none;
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 0.6rem 0.9rem;
+      font-size: 0.8rem;
+      color: var(--text);
+      z-index: 10;
+      pointer-events: none;
+      max-width: 350px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .element-tooltip.visible {
+      display: block;
+    }
+
+    .element-tooltip .tip-label {
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .element-tooltip .tip-meta {
+      color: var(--text-dim);
+      font-size: 0.75rem;
+    }
+
+    /* ── Refine Bar ─────────────────────────── */
+    .refine-bar {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .refine-bar .input-row textarea {
+      min-height: 50px;
     }
 
     /* ── Responsive ────────────────────────── */
@@ -421,6 +543,7 @@
             </div>
           </div>
           <iframe class="preview-frame" id="previewFrame"></iframe>
+          <div class="element-tooltip" id="elementTooltip"></div>
         </div>
 
         <!-- Code -->
@@ -444,12 +567,24 @@
         </div>
 
       </div>
+
+      <!-- Refine bar -->
+      <div class="refine-bar" id="refineBar">
+        <div class="input-row">
+          <textarea id="refinePrompt" rows="2" placeholder="Describe what to change..."></textarea>
+          <div class="input-actions">
+            <button class="btn-generate" id="refineBtn" onclick="refine()">Refine</button>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 
   <script>
     const API = '';
     let lastCode = '';
+    let currentWireframeId = null;
 
     function setStatus(text, isError) {
       const bar = document.getElementById('statusBar');
@@ -460,68 +595,202 @@
     }
     function hideStatus() { document.getElementById('statusBar').className = 'status-bar'; }
 
-    async function generate() {
-      const prompt = document.getElementById('prompt').value.trim();
-      if (!prompt) return;
-      const btn = document.getElementById('generateBtn');
-      btn.disabled = true;
-      document.getElementById('results').className = 'results';
-      setStatus('Phase 1/2 — Researching your idea and analyzing structure...');
+    function streamGenerate(body) {
+      return new Promise((resolve, reject) => {
+        const btn = document.getElementById(body.html_code ? 'refineBtn' : 'generateBtn');
+        btn.disabled = true;
+        document.getElementById('results').className = 'results';
 
-      try {
-        const body = { prompt };
-
-        // We set a long timeout; the status text updates after a delay to reflect phase 2
-        const phaseTimer = setTimeout(() => setStatus('Phase 2/2 — Generating wireframe HTML and component tree...'), 15000);
-
-        const res = await fetch(`${API}/generate`, {
+        fetch(`${API}/generate`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
-        });
-        clearTimeout(phaseTimer);
+        }).then(res => {
+          if (!res.ok) {
+            return res.json().then(err => { throw new Error(err.detail || `HTTP ${res.status}`); });
+          }
 
-        if (!res.ok) {
-          const err = await res.json();
-          throw new Error(err.detail || `HTTP ${res.status}`);
-        }
-        const data = await res.json();
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+
+          function read() {
+            reader.read().then(({ done, value }) => {
+              if (done) {
+                btn.disabled = false;
+                return;
+              }
+
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split('\n');
+              buffer = lines.pop();
+
+              let eventType = '';
+              for (const line of lines) {
+                if (line.startsWith('event: ')) {
+                  eventType = line.slice(7);
+                } else if (line.startsWith('data: ')) {
+                  const data = JSON.parse(line.slice(6));
+                  handleSSE(eventType, data);
+                  if (eventType === 'result') resolve(data);
+                  if (eventType === 'error') reject(new Error(data.detail));
+                }
+              }
+              read();
+            }).catch(err => {
+              btn.disabled = false;
+              reject(err);
+            });
+          }
+          read();
+        }).catch(err => {
+          btn.disabled = false;
+          reject(err);
+        });
+      });
+    }
+
+    function handleSSE(event, data) {
+      if (event === 'phase') {
+        setStatus(`Phase ${data.phase}/${data.total} — ${data.message}`);
+      } else if (event === 'result') {
         hideStatus();
         renderResults(data);
-      } catch (err) {
-        setStatus('Error: ' + err.message, true);
-      } finally {
-        btn.disabled = false;
+      } else if (event === 'error') {
+        setStatus('Error: ' + data.detail, true);
       }
     }
 
+    async function generate() {
+      const prompt = document.getElementById('prompt').value.trim();
+      if (!prompt) return;
+      try {
+        await streamGenerate({ prompt });
+      } catch (err) {
+        setStatus('Error: ' + err.message, true);
+        document.getElementById('generateBtn').disabled = false;
+      }
+    }
+
+    async function refine() {
+      const instruction = document.getElementById('refinePrompt').value.trim();
+      if (!instruction || !lastCode || !currentWireframeId) return;
+      try {
+        await streamGenerate({ prompt: instruction, wireframe_id: currentWireframeId, html_code: lastCode });
+        document.getElementById('refinePrompt').value = '';
+      } catch (err) {
+        setStatus('Error: ' + err.message, true);
+        document.getElementById('refineBtn').disabled = false;
+      }
+    }
+
+    // Script injected into the wireframe iframe for hover/click interaction
+    const WIREFRAME_INTERACT_SCRIPT = `<script>
+(function(){
+  let highlighted = null;
+  document.addEventListener('mouseover', function(e) {
+    const el = e.target.closest('[data-id]');
+    if (highlighted) highlighted.style.outline = '';
+    if (el) {
+      highlighted = el;
+      el.style.outline = '2px solid #7c3aed';
+      el.style.outlineOffset = '2px';
+      el.style.cursor = 'pointer';
+      window.parent.postMessage({
+        type: 'wireframe-hover',
+        id: el.dataset.id,
+        name: el.dataset.name || '',
+        label: el.dataset.label || '',
+        tag: el.tagName.toLowerCase(),
+        section: el.dataset.section || ''
+      }, '*');
+    } else {
+      highlighted = null;
+      window.parent.postMessage({ type: 'wireframe-leave' }, '*');
+    }
+  });
+  document.addEventListener('mouseout', function(e) {
+    if (!e.relatedTarget || !e.relatedTarget.closest('[data-id]')) {
+      if (highlighted) highlighted.style.outline = '';
+      highlighted = null;
+      window.parent.postMessage({ type: 'wireframe-leave' }, '*');
+    }
+  });
+  document.addEventListener('click', function(e) {
+    const el = e.target.closest('[data-id]');
+    if (el) {
+      window.parent.postMessage({
+        type: 'wireframe-click',
+        id: el.dataset.id,
+        name: el.dataset.name || '',
+        label: el.dataset.label || '',
+        tag: el.tagName.toLowerCase(),
+        section: el.dataset.section || ''
+      }, '*');
+    }
+  });
+})();
+<\/script>`;
+
+    function injectInteractScript(html) {
+      if (html.includes('</body>')) {
+        return html.replace('</body>', WIREFRAME_INTERACT_SCRIPT + '</body>');
+      }
+      return html + WIREFRAME_INTERACT_SCRIPT;
+    }
+
+    // Listen for messages from the wireframe iframe
+    window.addEventListener('message', function(e) {
+      const tooltip = document.getElementById('elementTooltip');
+      if (!e.data || !e.data.type) return;
+
+      if (e.data.type === 'wireframe-hover' || e.data.type === 'wireframe-click') {
+        const displayName = e.data.label || e.data.name || e.data.id;
+        tooltip.innerHTML =
+          `<div class="tip-label">${esc(displayName)}</div>` +
+          `<div class="tip-meta">&lt;${esc(e.data.tag)}&gt;${e.data.name ? ' · ' + esc(e.data.name) : ''}${e.data.section ? ' · ' + esc(e.data.section) : ''}</div>` +
+          `<div class="tip-meta" style="opacity:0.5;margin-top:2px">id: ${esc(e.data.id)}</div>`;
+        tooltip.className = 'element-tooltip visible';
+      } else if (e.data.type === 'wireframe-leave') {
+        tooltip.className = 'element-tooltip';
+      }
+    });
+
     function renderResults(data) {
       lastCode = data.html_code;
+      currentWireframeId = data.wireframe_id || currentWireframeId;
       document.getElementById('results').className = 'results visible';
+      document.getElementById('refineBar').style.display = 'block';
 
-      // Preview
-      document.getElementById('previewFrame').srcdoc = data.html_code;
+      // Preview — inject interaction script
+      document.getElementById('previewFrame').srcdoc = injectInteractScript(data.html_code);
 
-      // Code
+      // Code — show original without injected script
       document.getElementById('codeArea').textContent = data.html_code;
 
       // Component tree
       document.getElementById('treeArea').innerHTML = renderTree(data.component_tree, 0);
-
     }
 
-    function renderTree(nodes, depth) {
+    function renderTree(nodes) {
       if (!nodes || !nodes.length) return '';
-      return nodes.map(n => {
-        const pad = '│  '.repeat(depth);
-        const branch = depth > 0 ? '├─ ' : '';
-        const desc = n.description ? `<span class="tree-desc">${esc(n.description)}</span>` : '';
-        const line = `<div class="tree-line"><span class="tree-indent">${pad}${branch}</span><span class="tree-tag">&lt;${esc(n.tag)}&gt;</span><span class="tree-name">${esc(n.name)}</span>${desc}</div>`;
-        return line + renderTree(n.children || [], depth + 1);
-      }).join('');
+      // If top-level has a single root, render it directly
+      if (nodes.length === 1) return renderNode(nodes[0]);
+      // Multiple roots – wrap them in a virtual container
+      return nodes.map(n => renderNode(n)).join('');
     }
 
-function esc(s) { return s ? s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : ''; }
+    function renderNode(n) {
+      const labelHtml = n.label ? `<span class="tree-label">${esc(n.label)}</span>` : '';
+      const idHtml = n.id ? `<span class="tree-id">${esc(n.id)}</span>` : '';
+      const box = `<span class="tree-box" ${n.id ? 'data-id="'+esc(n.id)+'"' : ''}><span class="tree-tag">&lt;${esc(n.tag)}&gt;</span><span class="tree-name">${esc(n.name)}</span>${labelHtml}${idHtml}</span>`;
+      const kids = n.children && n.children.length
+        ? `<span class="tree-connector"></span><span class="tree-children" data-count="${n.children.length}">${n.children.map(c => `<span class="tree-child">${renderNode(c)}</span>`).join('')}</span>`
+        : '';
+      return `<span class="tree-node">${box}${kids}</span>`;
+    }
+
+    function esc(s) { return s ? s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : ''; }
 
     function copyCode() {
       if (lastCode) navigator.clipboard.writeText(lastCode).then(() => {
@@ -542,6 +811,9 @@ function esc(s) { return s ? s.replace(/&/g, '&amp;').replace(/</g, '&lt;').repl
     // Enter key to submit
     document.getElementById('prompt').addEventListener('keydown', e => {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); generate(); }
+    });
+    document.getElementById('refinePrompt').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); refine(); }
     });
   </script>
 </body>

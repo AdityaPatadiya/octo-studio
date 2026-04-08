@@ -29,6 +29,11 @@ For each section, list the structural elements it contains — but describe them
 - "3-column grid of cards, each card: image rectangle on top, 2 text lines below, button rectangle at bottom"
 - "Full-width banner: large image rectangle, overlaid heading line + subheading line + CTA button rectangle"
 
+## Important Constraints:
+- Only describe the MAIN PAGE layout — no modals, popups, overlays, login screens, or onboarding flows.
+- Assume the user is already on the main page of the application.
+- Focus on the single flat page structure the user sees on first load.
+
 ## Response Format (strict JSON):
 {
   "purpose": "What this page is — one line",

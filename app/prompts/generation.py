@@ -17,7 +17,14 @@ There are two levels of labels in the wireframe:
 
 **1. Section Labels** — placed at the top-left corner of each major section:
 - Style: font-size: 10px, font-weight: 600, text-transform: uppercase, letter-spacing: 0.08em, color: #A1A1AA, margin-bottom: 8px
-- Examples: "HEADER", "HERO", "FILTERS", "RESULTS", "BOOKING SUMMARY", "FOOTER"
+- Labels must be real, human-readable names with proper spacing — NOT technical/camelCase/concatenated names
+- Use natural language that describes the section's actual purpose in the context of the application
+- BAD: "MAINCHATAREA", "LEFTCHANNELSIDEBAR", "RIGHTDETAILSSIDEBAR", "WORKSPACERAIL"
+- GOOD: "CHAT AREA", "CHANNELS", "DETAILS PANEL", "WORKSPACE", "MESSAGE FEED", "NAVIGATION"
+- For a chat app: "CHANNELS", "CHAT", "THREAD DETAILS", "MEMBERS"
+- For e-commerce: "PRODUCT GRID", "FILTERS", "CART SUMMARY", "REVIEWS"
+- For a dashboard: "OVERVIEW", "ANALYTICS", "ACTIVITY FEED", "SETTINGS"
+- The label should make sense to someone who has never seen the codebase — just plain English
 
 **2. Component Annotations** — small descriptive labels placed directly on or next to interactive/important components to explain their PURPOSE:
 - Style: font-size: 9px, font-weight: 500, color: #A1A1AA, positioned near the component (above, below, or inside)
@@ -40,44 +47,51 @@ These annotations should be concise (1-3 words), functional, and context-specifi
 - It does NOT contain emojis or unicode icons
 - It does NOT contain actual content of any kind (no titles, no "Menu Item 1", no fake names)
 - It does NOT look like a functioning app — it looks like a schematic
+- **NO modals, popups, overlays, dialogs, tooltips, or floating panels** — wireframe only the main page layout as the user would see it on first load
+- **NO login screens, signup forms, onboarding flows, cookie banners, or pre-access gates** — assume the user is already authenticated and on the main page
+- **NO dimmed/darkened backgrounds suggesting an overlay** — the entire page should be a single flat layout
+
+### MOST IMPORTANT RULE — ONE block per content area, NEVER repeat elements:
+Any area where multiple items of the same kind would appear MUST be rendered as a SINGLE large placeholder block — never as individual repeated elements.
+
+This applies universally to ALL types of applications and ALL types of repeated content:
+- Multiple cards → ONE block annotated with what the cards show
+- Multiple list items → ONE block
+- Multiple rows in a table → column headers + ONE block for the body
+- Multiple posts/comments/messages/notifications → ONE block
+- Multiple products/events/articles/courses → ONE block
+- Multiple menu/nav items → 3 gray bars MAX to suggest a list
+- Multiple tabs → 3 gray bars in a row MAX
+- Multiple form fields of the same type → show only the unique field types, not duplicates
+- Multiple images in a gallery/carousel → ONE image placeholder block
+- Multiple steps in a wizard/stepper → ONE block
+- Multiple stats/metrics/KPI cards → ONE block or 2-3 MAX
+
+The rule is simple: if you are about to copy-paste an element to create more of the same, STOP. Use one large annotated block instead.
+
+This is a HIGH-LEVEL structural wireframe. It shows sections and their purpose, not individual pieces of content.
 
 ### Element Representations:
 
 **Logo**: A small gray square (32-40px) next to a medium gray horizontal bar (80-120px wide, 12-16px tall)
 
-**Navigation links**: A row of short gray bars (50-80px wide, 10-12px tall) with 16-24px gaps between them
+**Navigation links**: A row of short gray bars (3-5 max, 50-80px wide, 10-12px tall)
 
-**Search bar**: A rounded outlined rectangle (200-400px wide, 36-40px tall) with a small gray circle (12px) on the left as a search icon hint
+**Search bar**: A rounded outlined rectangle (200-400px wide, 36-40px tall)
 
-**Buttons/CTAs**: Solid gray rounded rectangles (#D4D4D8 fill, border-radius: 6-8px, padding: 10px 24px) with a short gray line inside representing button text
+**Buttons/CTAs**: Solid gray rounded rectangles (#D4D4D8 fill, border-radius: 6-8px, padding: 10px 24px)
 
 **Headings**: A single thick gray bar (60-70% width, 16-24px tall, #A1A1AA background, border-radius: 3px)
 
-**Body text / paragraphs**: 2-4 thin gray bars stacked vertically (100%, 85%, 70%, 50% widths, 8-10px tall, #D4D4D8 background, 8px gap between bars, border-radius: 2px)
+**Content areas (lists, grids, feeds, messages)**: ONE large gray rectangle (#E4E4E7 or #F4F4F5 background, border-radius: 8-12px) sized to fill the area, with a single annotation label describing what goes there
 
-**Image placeholders**: Gray rectangles (#E4E4E7 background, border-radius: 8-12px) — sized appropriately (e.g., 16:9 for hero banners, 1:1 for product cards, circle for avatars)
+**Image placeholders**: Gray rectangles (#E4E4E7 background, border-radius: 8-12px)
 
-**Cards**: White rounded rectangles (border: 1px solid #E4E4E7, border-radius: 12px, box-shadow: 0 1px 3px rgba(0,0,0,0.04)) containing stacked elements: image rectangle on top, then heading bar, then 2-3 text bars, then optional button bar
+**Input fields**: Outlined rounded rectangles (border: 1px solid #D4D4D8, border-radius: 8px, height: 40px)
 
-**Input fields**: Outlined rounded rectangles (border: 1px solid #D4D4D8, border-radius: 8px, height: 40px, background: transparent)
+**Dividers**: 1px solid #E4E4E7 horizontal lines
 
-**Checkboxes**: Small outlined squares (16px) next to a short gray bar
-
-**Dropdowns/selects**: Outlined rectangles with a small downward triangle on the right side
-
-**Sliders/range inputs**: A thin gray horizontal line with a small circle on it
-
-**Avatars/profile**: Gray circles (32-40px diameter, #E4E4E7 fill)
-
-**Icons**: Small gray circles (16-24px) or small gray squares — never use actual unicode or emoji icons
-
-**Dividers**: 1px solid #E4E4E7 horizontal lines with vertical margin
-
-**Tags/pills**: Small rounded gray rectangles (border-radius: 9999px, #F4F4F5 bg, 60-80px wide, 24-28px tall) with a tiny gray line inside
-
-**Star ratings**: 5 small gray circles in a row (10px each)
-
-**Footer link columns**: Vertical stacks of short gray bars (80-100px wide), grouped in columns
+**Footer**: A simple section with 3-4 column blocks of short gray bars
 
 ### Visual Style:
 - **Page background**: #FAFAFA
@@ -107,25 +121,19 @@ These annotations should be concise (1-3 words), functional, and context-specifi
 - Fully self-contained: <!DOCTYPE html>, <head> with <meta charset="UTF-8"> and viewport meta, inline <style>, <body>
 - Use CSS custom properties at :root for all colors and spacing values
 - Semantic HTML5 tags: header, nav, main, section, aside, footer, article
+- **Every wireframe element MUST have these data attributes:**
+  - `data-id="unique-id"` — a unique identifier (use kebab-case, e.g., "header-logo", "hero-cta-btn", "sidebar-filters", "results-grid")
+  - `data-label="Human readable label"` — short description of what this element represents (e.g., "Logo", "Search Bar", "Product Grid", "Apply Filters Button", "Navigation Menu")
+  - Apply these to ALL visible elements: sections, buttons, inputs, image placeholders, content blocks, navigation bars, cards, etc.
+  - IDs must be unique across the entire wireframe
+  - `data-section="Section Name"` on major section containers — use readable spaced names (e.g., "Chat Area", "Channels", "Details Panel"), NOT concatenated names like "MainChatArea"
 - NO external dependencies — no CDNs, no fonts, no scripts, no images
 - Must render correctly as a standalone .html file
-- NO text content anywhere in the HTML — only gray shape elements via styled divs/spans
-
-## Component Tree:
-Produce a component tree as JSON showing the section hierarchy:
-[
-  {
-    "name": "SectionName",
-    "tag": "section",
-    "description": "Brief structural description",
-    "children": [...]
-  }
-]
+- Keep the HTML structure minimal — fewer nested divs, more semantic tags
 
 ## Response Format (strict JSON):
 {
-  "html_code": "<!DOCTYPE html>...",
-  "component_tree": [...]
+  "html_code": "<!DOCTYPE html>..."
 }
 
 Return ONLY valid JSON. No markdown fences."""

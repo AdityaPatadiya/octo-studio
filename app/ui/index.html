@@ -19,188 +19,819 @@
       --accent-hover: #6d28d9;
       --success: #22c55e;
       --error: #ef4444;
+      --warning: #f59e0b;
+      --info: #3b82f6;
       --radius: 10px;
       --radius-lg: 14px;
+      --sidebar-width: 370px;
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
       font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      height: 100vh;
+      overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
-    .app {
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 2rem 2rem 4rem;
+    /* ── App Shell ─────────────────────────── */
+    .app-shell {
+      display: flex;
+      height: 100vh;
     }
 
-    /* ── Header ────────────────────────────── */
-    .header {
+    /* ── Sidebar ───────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar-brand {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 2.5rem;
+      padding: 1.1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.6rem;
     }
 
     .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
       background: var(--accent);
       display: grid;
       place-items: center;
-      font-size: 1.3rem;
+      font-size: 1.1rem;
     }
 
     .brand h1 {
-      font-size: 1.4rem;
+      font-size: 1.15rem;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
 
-    .brand h1 span {
-      color: var(--accent);
-    }
+    .brand h1 span { color: var(--accent); }
 
-    .header-links {
+    .sidebar-links {
       display: flex;
-      gap: 1rem;
+      gap: 0.4rem;
     }
 
-    .header-links a {
-      color: var(--text-muted);
+    .sidebar-links a {
+      color: var(--text-dim);
       text-decoration: none;
-      font-size: 0.85rem;
-      padding: 0.4rem 0.8rem;
-      border-radius: 6px;
+      font-size: 0.7rem;
+      padding: 0.3rem 0.5rem;
+      border-radius: 5px;
       border: 1px solid var(--border);
       transition: all 0.15s;
     }
 
-    .header-links a:hover {
-      color: var(--text);
+    .sidebar-links a:hover {
+      color: var(--text-muted);
       border-color: var(--border-light);
+    }
+
+    /* ── Workflow Tabs ─────────────────────── */
+    .workflow-tabs {
+      display: flex;
+      gap: 2px;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
       background: var(--surface);
     }
 
-    /* ── Input Area ────────────────────────── */
-    .input-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 1.5rem;
-      margin-bottom: 2rem;
+    .wf-tab {
+      flex: 1;
+      padding: 0.5rem 0.4rem;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
     }
 
-    .input-label {
-      font-size: 0.8rem;
+    .wf-tab:hover { color: var(--text-muted); background: var(--surface-2); }
+    .wf-tab.active { color: var(--text); background: var(--accent); }
+
+    /* ── Sidebar Content ──────────────────── */
+    .sidebar-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem 1.25rem;
+    }
+
+    .sidebar-section { display: none; }
+    .sidebar-section.active { display: block; }
+
+    .field-group { margin-bottom: 1rem; }
+
+    .field-label {
+      font-size: 0.72rem;
       color: var(--text-dim);
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.4rem;
       font-weight: 600;
     }
 
-    .input-row {
-      display: flex;
-      gap: 1rem;
-    }
-
-    .input-row textarea {
-      flex: 1;
-      padding: 1rem 1.25rem;
+    .field-input {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
       border-radius: var(--radius);
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 0.95rem;
-      resize: vertical;
-      min-height: 90px;
+      font-size: 0.85rem;
       font-family: inherit;
-      line-height: 1.6;
       transition: border-color 0.15s;
-    }
-
-    .input-row textarea::placeholder {
-      color: var(--text-dim);
-    }
-
-    .input-row textarea:focus {
       outline: none;
-      border-color: var(--accent);
     }
 
-    .input-actions {
+    .field-input:focus { border-color: var(--accent); }
+
+    .field-input::placeholder { color: var(--text-dim); }
+
+    textarea.field-input {
+      resize: vertical;
+      min-height: 80px;
+      line-height: 1.5;
+    }
+
+    select.field-input {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2371717a' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 30px;
+    }
+
+    .btn {
+      padding: 0.6rem 1.2rem;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: inherit;
+      transition: all 0.15s;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #16a34a; }
+
+    .btn-danger { background: transparent; color: var(--error); border-color: var(--error); }
+    .btn-danger:hover:not(:disabled) { background: #1c1017; }
+
+    .btn-outline { background: transparent; color: var(--text-muted); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { color: var(--text); border-color: var(--border-light); background: var(--surface-2); }
+
+    .btn-block { width: 100%; }
+
+    .btn-sm { padding: 0.4rem 0.7rem; font-size: 0.78rem; }
+
+    .btn-row { display: flex; gap: 0.5rem; }
+
+    /* ── Badges ────────────────────────────── */
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .badge-accent { background: rgba(124,58,237,0.15); color: var(--accent); }
+    .badge-success { background: rgba(34,197,94,0.15); color: var(--success); }
+    .badge-error { background: rgba(239,68,68,0.15); color: var(--error); }
+    .badge-info { background: rgba(59,130,246,0.15); color: var(--info); }
+    .badge-warning { background: rgba(245,158,11,0.15); color: var(--warning); }
+
+    /* ── Stats Card ────────────────────────── */
+    .stats-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+
+    .stat-item {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
-      justify-content: flex-end;
+      gap: 0.15rem;
     }
 
-    .btn-generate {
-      padding: 0.85rem 2rem;
+    .stat-value { font-size: 1.1rem; font-weight: 700; }
+    .stat-label { font-size: 0.68rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; }
+
+    /* ── Changes List ──────────────────────── */
+    .changes-list {
+      max-height: 200px;
+      overflow-y: auto;
+      margin-bottom: 1rem;
+      border: 1px solid var(--border);
       border-radius: var(--radius);
+    }
+
+    .change-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.7rem;
+      font-size: 0.75rem;
+      font-family: 'SF Mono', 'Cascadia Code', monospace;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .change-item:last-child { border-bottom: none; }
+
+    /* ── Main Panel ────────────────────────── */
+    .main-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .main-section { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+    .main-section.active { display: flex; }
+
+    /* ── Panel Tabs (wireframe sub-tabs) ──── */
+    .panel-tabs {
+      display: flex;
+      gap: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1rem;
+    }
+
+    .panel-tab {
+      padding: 0.7rem 1.2rem;
       border: none;
-      cursor: pointer;
-      font-size: 0.95rem;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 0.8rem;
       font-weight: 600;
-      background: var(--accent);
-      color: #fff;
-      transition: background 0.15s;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .panel-tab:hover { color: var(--text-muted); }
+    .panel-tab.active { color: var(--text); border-bottom-color: var(--accent); }
+
+    /* ── Wireframe Panels ──────────────────── */
+    .wf-panel { display: none; flex: 1; overflow: hidden; position: relative; }
+    .wf-panel.active { display: flex; flex-direction: column; }
+
+    .preview-frame {
+      flex: 1;
+      border: none;
+      background: #fff;
+    }
+
+    .code-area {
+      flex: 1;
+      overflow: auto;
+      padding: 1rem 1.25rem;
+      font-family: 'SF Mono', 'Cascadia Code', monospace;
+      font-size: 0.8rem;
+      line-height: 1.7;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      word-break: break-all;
+      background: var(--bg);
+    }
+
+    .tree-area {
+      flex: 1;
+      overflow: auto;
+      padding: 1rem 1.25rem;
+    }
+
+    .panel-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.4rem;
+      padding: 0.5rem 1rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .element-tooltip {
+      display: none;
+      position: absolute;
+      bottom: 1rem;
+      left: 1rem;
+      right: 1rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border-light);
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius);
+      font-size: 0.8rem;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .element-tooltip.visible { display: block; }
+    .tip-label { font-weight: 600; margin-bottom: 0.2rem; }
+    .tip-meta { color: var(--text-dim); font-size: 0.72rem; font-family: monospace; }
+
+    /* ── Component Tree ────────────────────── */
+    .tree-node { display: flex; flex-direction: column; }
+    .tree-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .tree-box:hover { background: var(--surface-2); }
+    .tree-tag { color: var(--accent); font-family: monospace; font-size: 0.75rem; }
+    .tree-name { font-weight: 500; font-size: 0.8rem; }
+    .tree-label { color: var(--text-dim); font-size: 0.72rem; }
+    .tree-id { color: var(--text-dim); font-size: 0.65rem; opacity: 0.5; font-family: monospace; }
+    .tree-children { display: flex; flex-direction: column; padding-left: 1.2rem; border-left: 1px solid var(--border); margin-left: 0.6rem; }
+    .tree-child { padding: 0.1rem 0; }
+
+    /* ── Stories List ─────────────────────── */
+    .stories-list {
+      margin-top: 0.5rem;
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .story-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.7rem;
+      font-size: 0.75rem;
+      font-family: 'SF Mono', 'Cascadia Code', monospace;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.1s;
+      color: var(--text-muted);
+    }
+    .story-item:last-child { border-bottom: none; }
+    .story-item:hover { background: var(--surface-2); color: var(--text); }
+    .story-item.active { background: rgba(124,58,237,0.1); color: var(--accent); }
+
+    /* ── Storybook Log Panel (collapsible) ─ */
+    .sb-log-collapsible {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+    }
+    .sb-log-collapsible-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 0.75rem;
+      cursor: pointer;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      user-select: none;
+    }
+    .sb-log-collapsible-body {
+      max-height: 150px;
+      overflow-y: auto;
+      padding: 0.5rem 0.75rem;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      font-family: 'SF Mono', 'Cascadia Code', monospace;
+      font-size: 0.7rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+    .sb-log-collapsible.collapsed .sb-log-collapsible-body { display: none; }
+
+    /* ── Storybook Preview Panel ──────────── */
+    .sb-tabs-spacer { flex: 1; }
+    .sb-run-btn { margin: 0.35rem 0.75rem; }
+    .sb-preview {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+    .sb-preview.active { display: flex; }
+    [data-sbpanel="log"] { }
+    [data-sbpanel="preview"] { display: none; }
+    [data-sbpanel].active { display: flex; }
+
+    /* ── Storybook Log Panel ──────────────── */
+    .sb-log {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem 1.25rem;
+      font-family: 'SF Mono', 'Cascadia Code', monospace;
+      font-size: 0.78rem;
+      line-height: 1.7;
+    }
+
+    .sb-log-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+
+    .log-line { padding: 0.15rem 0; }
+    .log-line .log-time { color: var(--text-dim); margin-right: 0.6rem; font-size: 0.7rem; }
+    .log-line.log-msg .log-text { color: var(--text-muted); }
+    .log-line.log-err .log-text { color: var(--error); }
+    .log-line.log-ok .log-text { color: var(--success); }
+    .log-line.log-info .log-text { color: var(--info); }
+
+    /* ── Diff View ─────────────────────────── */
+    .diff-section {
+      margin: 0.75rem 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .diff-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      background: var(--surface-2);
+      font-size: 0.75rem;
+      font-family: 'SF Mono', 'Cascadia Code', monospace;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .diff-header:hover { background: var(--surface); }
+    .diff-chevron { transition: transform 0.15s; font-size: 0.65rem; color: var(--text-dim); }
+    .diff-header.open .diff-chevron { transform: rotate(90deg); }
+
+    .diff-body {
+      display: none;
+      max-height: 300px;
+      overflow: auto;
+      background: var(--bg);
+    }
+
+    .diff-header.open + .diff-body { display: block; }
+
+    .diff-line {
+      padding: 0 0.75rem;
+      font-family: 'SF Mono', 'Cascadia Code', monospace;
+      font-size: 0.72rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .diff-line.diff-add { background: rgba(34,197,94,0.08); color: var(--success); }
+    .diff-line.diff-del { background: rgba(239,68,68,0.08); color: var(--error); }
+    .diff-line.diff-hunk { color: var(--info); background: rgba(59,130,246,0.06); }
+    .diff-line.diff-ctx { color: var(--text-dim); }
+
+    /* ── Codespace: File Tree ──────────────── */
+    .file-tree {
+      margin-bottom: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .ft-node {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.6rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background 0.1s;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .ft-node:last-child { border-bottom: none; }
+    .ft-node:hover { background: var(--surface-2); color: var(--text); }
+    .ft-node.active { background: rgba(124,58,237,0.1); color: var(--accent); }
+
+    .ft-icon { font-size: 0.85rem; width: 1.2rem; text-align: center; flex-shrink: 0; }
+    .ft-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ft-children { display: none; }
+    .ft-children.open { display: block; }
+
+    /* ── Codespace: Editor ─────────────────── */
+    .cs-panel { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+    .editor-tabs {
+      display: flex;
+      gap: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      min-height: 36px;
+    }
+
+    .editor-tab {
+      padding: 0.5rem 1rem;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 0.75rem;
+      font-family: 'SF Mono', 'Cascadia Code', monospace;
+      cursor: pointer;
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
       white-space: nowrap;
     }
 
-    .btn-generate:hover {
-      background: var(--accent-hover);
+    .editor-tab:hover { background: var(--surface-2); }
+    .editor-tab.active { color: var(--text); background: var(--bg); }
+
+    .editor-tab .tab-close {
+      font-size: 0.65rem;
+      opacity: 0.5;
+      padding: 2px;
+      border-radius: 3px;
     }
 
-    .btn-generate:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
+    .editor-tab .tab-close:hover { opacity: 1; background: var(--border); }
 
-    /* ── Status Bar ────────────────────────── */
-    .status-bar {
-      display: none;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 1rem 1.25rem;
-      border-radius: var(--radius);
-      margin-bottom: 1.5rem;
-      font-size: 0.9rem;
-      border: 1px solid var(--border);
-    }
-
-    .status-bar.active {
+    .editor-area {
+      flex: 1;
       display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .editor-textarea {
+      flex: 1;
+      width: 100%;
+      padding: 1rem 1.25rem;
+      border: none;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'SF Mono', 'Cascadia Code', monospace;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      resize: none;
+      outline: none;
+      tab-size: 2;
+    }
+
+    .editor-empty {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.4rem 1rem;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+
+    /* ── Codespace: Split View ─────────────── */
+    .cs-split {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .cs-split .editor-area {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .preview-pane {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border);
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.4rem 0.75rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .preview-iframe {
+      flex: 1;
+      border: none;
+      background: #fff;
+      width: 100%;
+    }
+
+    /* ── Codespace: Terminal ────────────────── */
+    .terminal-area {
+      height: 220px;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.4rem 1rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .terminal-output {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.5rem 1rem;
+      font-family: 'SF Mono', 'Cascadia Code', monospace;
+      font-size: 0.75rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .terminal-output .cmd-line { color: var(--accent); margin-top: 0.3rem; }
+    .terminal-output .cmd-line::before { content: '$ '; color: var(--text-dim); }
+    .terminal-output .stdout { color: var(--text-muted); white-space: pre-wrap; word-break: break-all; }
+    .terminal-output .stderr { color: var(--error); white-space: pre-wrap; word-break: break-all; }
+    .terminal-output .exit-badge { font-size: 0.65rem; padding: 0.1rem 0.4rem; border-radius: 4px; margin-left: 0.5rem; }
+
+    .terminal-input-row {
+      display: flex;
+      align-items: center;
+      border-top: 1px solid var(--border);
       background: var(--surface);
     }
 
-    .status-bar.error {
-      display: flex;
-      background: #1c1017;
-      border-color: #7f1d1d;
-      color: var(--error);
+    .terminal-prompt {
+      padding: 0 0 0 1rem;
+      color: var(--accent);
+      font-family: 'SF Mono', 'Cascadia Code', monospace;
+      font-size: 0.8rem;
+      user-select: none;
     }
 
+    .terminal-cmd {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: 'SF Mono', 'Cascadia Code', monospace;
+      font-size: 0.8rem;
+      padding: 0.6rem 0.5rem;
+      outline: none;
+    }
+
+    /* ── Connection Status ──────────────────── */
+    .connection-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 0.8rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 1rem;
+      font-size: 0.78rem;
+    }
+
+    .connection-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      flex-shrink: 0;
+    }
+
+    .connection-info {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .connection-repo {
+      font-weight: 600;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .connection-meta {
+      font-size: 0.68rem;
+      color: var(--text-dim);
+    }
+
+    /* ── Toast Notifications ──────────────── */
+    .toast-container {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .toast {
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius);
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      animation: toastIn 0.2s ease-out;
+      max-width: 350px;
+    }
+
+    .toast.toast-error { border-color: #7f1d1d; background: #1c1017; color: var(--error); }
+    .toast.toast-success { border-color: #14532d; background: #0f1f13; color: var(--success); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ── Spinner ───────────────────────────── */
     .spinner {
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       border: 2px solid var(--border-light);
       border-top-color: var(--accent);
       border-radius: 50%;
@@ -208,483 +839,511 @@
       flex-shrink: 0;
     }
 
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
+    .spinner-sm { width: 12px; height: 12px; border-width: 1.5px; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Separator ──────────────────────────── */
+    .sep {
+      height: 1px;
+      background: var(--border);
+      margin: 1rem 0;
     }
 
-    .status-step {
-      color: var(--text-muted);
-    }
+    /* ── Scrollbar ──────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
 
-    .status-step.current {
-      color: var(--text);
-      font-weight: 500;
-    }
-
-    /* ── Results ───────────────────────────── */
-    .results {
-      display: none;
-    }
-
-    .results.visible {
-      display: block;
-    }
-
-.panels {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.25rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
+    /* ── Collapsible ──────────────────────── */
+    .collapse-toggle {
       display: flex;
-      flex-direction: column;
-    }
-
-    .panel-head {
-      padding: 0.7rem 1rem;
-      background: var(--surface-2);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-    }
-
-    .panel-title {
-      font-size: 0.8rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-    }
-
-    .panel-actions {
-      display: flex;
       gap: 0.4rem;
-    }
-
-    .panel-btn {
-      padding: 0.3rem 0.7rem;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text-muted);
-      font-size: 0.75rem;
+      padding: 0.4rem 0;
       cursor: pointer;
-      font-family: inherit;
-      transition: all 0.15s;
-    }
-
-    .panel-btn:hover {
-      color: var(--text);
-      border-color: var(--border-light);
-    }
-
-    .preview-frame {
-      width: 100%;
-      min-height: 550px;
-      border: none;
-      background: #fff;
-      flex: 1;
-    }
-
-    .code-area {
-      padding: 1rem 1.25rem;
-      overflow: auto;
-      max-height: 550px;
-      flex: 1;
-      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
-      font-size: 0.8rem;
-      line-height: 1.7;
-      white-space: pre-wrap;
-      word-break: break-all;
-      color: #a1a1aa;
-      tab-size: 2;
-    }
-
-    /* ── Component Tree (horizontal) ───────── */
-    .tree-panel {
-      grid-column: 1 / -1;
-    }
-
-    .tree-area {
-      padding: 1.25rem;
-      overflow: auto;
-      max-height: 500px;
-    }
-
-    /* Each node + its children sit in a horizontal row */
-    .tree-node {
-      display: flex;
-      align-items: center;
-    }
-
-    /* The box label for a single node */
-    .tree-box {
-      border: 1.5px solid var(--border-light);
-      border-radius: 4px;
-      padding: 0.3rem 0.7rem;
-      white-space: nowrap;
-      font-family: 'SF Mono', 'Fira Code', monospace;
-      font-size: 0.78rem;
-      background: var(--surface);
-      flex-shrink: 0;
-    }
-
-    .tree-box .tree-tag {
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .tree-box .tree-name {
-      color: var(--success);
-      margin-left: 0.35rem;
-    }
-
-    .tree-box .tree-label {
-      color: var(--text-muted);
-      margin-left: 0.5rem;
-      font-style: italic;
-      font-weight: 400;
-    }
-
-    .tree-box .tree-id {
-      color: var(--text-dim);
-      margin-left: 0.4rem;
-      font-size: 0.7rem;
-      opacity: 0.6;
-    }
-
-    .tree-box .tree-id::before {
-      content: '#';
-    }
-
-    /* Vertical stack of children */
-    .tree-children {
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      margin-left: 0;
-    }
-
-    .tree-children > .tree-child {
-      display: flex;
-      align-items: center;
-      position: relative;
-      padding: 6px 0;
-    }
-
-    /* Horizontal connector line from vertical bar to child box */
-    .tree-child::before {
-      content: '';
-      display: inline-block;
-      width: 20px;
-      border-top: 1.5px solid var(--border-light);
-      flex-shrink: 0;
-    }
-
-    /* Vertical bar connecting siblings */
-    .tree-children::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 0;
-      border-left: 1.5px solid var(--border-light);
-    }
-
-    /* Clip the vertical bar: starts at first child center, ends at last child center */
-    .tree-children[data-count="1"]::after {
-      top: 50%;
-      bottom: 50%;
-    }
-
-    .tree-children:not([data-count="1"])::after {
-      top: calc(6px + 0.78rem * 0.7);   /* first child vertical center approx */
-      bottom: calc(6px + 0.78rem * 0.7);
-    }
-
-    /* Horizontal connector from parent box to children group */
-    .tree-connector {
-      width: 20px;
-      border-top: 1.5px solid var(--border-light);
-      flex-shrink: 0;
-      align-self: center;
-    }
-
-    /* ── Element Tooltip ────────────────────── */
-    .panel {
-      position: relative;
-    }
-
-    .element-tooltip {
-      display: none;
-      position: absolute;
-      bottom: 12px;
-      left: 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border-light);
-      border-radius: 8px;
-      padding: 0.6rem 0.9rem;
-      font-size: 0.8rem;
-      color: var(--text);
-      z-index: 10;
-      pointer-events: none;
-      max-width: 350px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-    }
-
-    .element-tooltip.visible {
-      display: block;
-    }
-
-    .element-tooltip .tip-label {
-      font-weight: 600;
-      color: var(--accent);
-      margin-bottom: 2px;
-    }
-
-    .element-tooltip .tip-meta {
-      color: var(--text-dim);
       font-size: 0.75rem;
+      color: var(--text-dim);
+      user-select: none;
     }
+    .collapse-toggle:hover { color: var(--text-muted); }
+    .collapse-body { display: none; }
+    .collapse-body.open { display: block; }
 
-    /* ── Refine Bar ─────────────────────────── */
-    .refine-bar {
-      display: none;
-      background: var(--surface);
+    .sb-plan-btn-row { margin-top: 0.75rem; }
+
+    /* ── Wireframe List ──────────────────── */
+    .wf-list {
+      margin-bottom: 1rem;
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 1rem 1.5rem;
-      margin-top: 1.25rem;
+      border-radius: var(--radius);
+      max-height: 280px;
+      overflow-y: auto;
     }
 
-    .refine-bar .input-row textarea {
-      min-height: 50px;
+    .wf-list-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.1s;
     }
 
-    /* ── Responsive ────────────────────────── */
-    @media (max-width: 900px) {
-      .panels {
-        grid-template-columns: 1fr;
-      }
+    .wf-list-item:last-child { border-bottom: none; }
+    .wf-list-item:hover { background: var(--surface-2); }
+    .wf-list-item.selected { background: rgba(124,58,237,0.1); border-left: 2px solid var(--accent); }
 
-      .tree-panel {
-        grid-column: 1;
-      }
+    .wf-list-info { flex: 1; min-width: 0; }
 
-      .header {
-        flex-direction: column;
-        gap: 1rem;
-        align-items: flex-start;
-      }
+    .wf-list-prompt {
+      font-size: 0.78rem;
+      color: var(--text);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
 
-      .input-row {
-        flex-direction: column;
-      }
+    .wf-list-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      font-family: monospace;
+    }
 
-      .input-actions {
-        flex-direction: row;
-      }
+    .wf-list-id {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 120px;
+    }
+
+    .wf-list-empty {
+      padding: 1.2rem;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+    }
+
+    .wf-list-loading {
+      padding: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+    }
+
+    /* ── Wireframe ID badge ──────────────── */
+    .wf-id-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.25rem 0.6rem;
+      background: rgba(124,58,237,0.1);
+      border: 1px solid rgba(124,58,237,0.2);
+      border-radius: 5px;
+      font-size: 0.68rem;
+      font-family: monospace;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+      word-break: break-all;
     }
   </style>
 </head>
 
 <body>
-  <div class="app">
+  <div class="app-shell">
 
-    <!-- Header -->
-    <div class="header">
-      <div class="brand">
-        <div class="brand-icon">&#x1f419;</div>
-        <h1>Octo <span>Studio</span></h1>
-      </div>
-      <div class="header-links">
-        <a href="/docs" target="_blank">API Docs</a>
-        <a href="/redoc" target="_blank">ReDoc</a>
-      </div>
-    </div>
+    <!-- ═══ SIDEBAR ═══ -->
+    <aside class="sidebar">
 
-    <!-- Input -->
-    <div class="input-card">
-      <div class="input-label">Describe your page</div>
-      <div class="input-row">
-        <textarea id="prompt"
-          placeholder="e.g. A SaaS landing page for an AI writing assistant with a hero section showing a demo, three feature cards, a pricing comparison table with 3 tiers, customer testimonials carousel, and a footer with newsletter signup..."></textarea>
-        <div class="input-actions">
-          <button class="btn-generate" id="generateBtn" onclick="generate()">Generate Wireframe</button>
+      <!-- Brand -->
+      <div class="sidebar-brand">
+        <div class="brand">
+          <div class="brand-icon">&#x1f419;</div>
+          <h1>Octo <span>Studio</span></h1>
+        </div>
+        <div class="sidebar-links">
+          <a href="/docs" target="_blank">API</a>
+          <a href="/redoc" target="_blank">Docs</a>
         </div>
       </div>
-    </div>
 
-    <!-- Status -->
-    <div class="status-bar" id="statusBar">
-      <div class="spinner" id="statusSpinner"></div>
-      <span class="status-step current" id="statusText">Initializing...</span>
-    </div>
+      <!-- Workflow Tabs -->
+      <div class="workflow-tabs">
+        <button class="wf-tab active" onclick="switchWorkflow('wireframe')">Wireframe</button>
+        <button class="wf-tab" onclick="switchWorkflow('storybook')">Storybook</button>
+        <button class="wf-tab" onclick="switchWorkflow('codespace')">Codespace</button>
+      </div>
 
-    <!-- Results -->
-    <div class="results" id="results">
-      <div class="panels">
-        <!-- Preview -->
-        <div class="panel">
-          <div class="panel-head">
-            <span class="panel-title">Live Preview</span>
-            <div class="panel-actions">
-              <button class="panel-btn" onclick="openFullscreen()">Fullscreen</button>
+      <!-- Sidebar Content -->
+      <div class="sidebar-content">
+
+        <!-- ── Wireframe Sidebar ── -->
+        <div class="sidebar-section active" data-sidebar="wireframe">
+          <div class="field-group">
+            <div class="field-label">Describe your page</div>
+            <textarea class="field-input" id="prompt"
+              placeholder="e.g. A SaaS landing page with a hero section, feature cards, pricing table..."></textarea>
+          </div>
+          <button class="btn btn-primary btn-block" id="generateBtn" onclick="wfGenerate()">Generate Wireframe</button>
+
+          <div id="wfRefineSection" style="display:none;">
+            <div class="sep"></div>
+            <div class="wf-id-badge" id="wfIdBadge"></div>
+            <div class="field-group">
+              <div class="field-label">Refine</div>
+              <textarea class="field-input" id="refinePrompt" rows="2"
+                placeholder="Describe what to change..."></textarea>
             </div>
+            <button class="btn btn-outline btn-block" id="refineBtn" onclick="wfRefine()">Refine</button>
+          </div>
+        </div>
+
+        <!-- ── Storybook Sidebar ── -->
+        <div class="sidebar-section" data-sidebar="storybook">
+
+          <!-- Start state -->
+          <div id="sbStart">
+            <div class="field-group">
+              <div class="field-label">Select Wireframe</div>
+              <div class="wf-list" id="sbWireframeList">
+                <div class="wf-list-loading"><span class="spinner spinner-sm"></span> Loading wireframes...</div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label">Or enter Wireframe ID</div>
+              <input class="field-input" id="sbWireframeId" placeholder="e.g. 69a28694821a49909d468c497b105034">
+            </div>
+
+            <div class="sb-plan-btn-row">
+              <button class="btn btn-primary btn-block" id="sbPlanBtn" onclick="sbPlan()">Plan Storybook</button>
+            </div>
+          </div>
+
+          <!-- Approval state -->
+          <div id="sbApproval" style="display:none;">
+            <div class="stats-card" id="sbStats"></div>
+
+            <div class="field-label" style="margin-bottom:0.4rem;">Proposed Changes</div>
+            <div class="changes-list" id="sbChanges"></div>
+
+            <div class="btn-row">
+              <button class="btn btn-success" style="flex:1" id="sbApproveBtn" onclick="sbApprove()">Approve</button>
+              <button class="btn btn-danger" style="flex:1" id="sbRejectBtn" onclick="sbReject()">Reject</button>
+            </div>
+
+            <div class="sep"></div>
+            <div class="field-label" style="margin-bottom:0.4rem;">Stories For This App</div>
+            <div class="stories-list" id="sbStoriesList"></div>
+          </div>
+
+          <!-- Planning state -->
+          <div id="sbPlanning" style="display:none;">
+            <div style="display:flex; align-items:center; gap:0.6rem; padding:0.75rem; background:var(--surface-2); border-radius:var(--radius); margin-bottom:1rem;">
+              <div class="spinner spinner-sm"></div>
+              <div style="font-size:0.8rem; color:var(--text-muted);">Generating storybooks...</div>
+            </div>
+            <div class="field-label" style="margin-bottom:0.4rem;">Stories For This App</div>
+            <div class="stories-list" id="sbPlanningStoriesList">
+              <div class="story-item">Scanning template...</div>
+            </div>
+          </div>
+
+          <!-- Done state -->
+          <div id="sbDone" style="display:none;">
+            <div id="sbDoneMsg" style="margin-bottom:1rem; font-size:0.85rem;"></div>
+            <button class="btn btn-outline btn-block" onclick="sbReset()">New Plan</button>
+          </div>
+        </div>
+
+        <!-- ── Codespace Sidebar ── -->
+        <div class="sidebar-section" data-sidebar="codespace">
+
+          <!-- Connect state -->
+          <div id="csConnect">
+            <div class="field-group">
+              <div class="field-label">GitHub Token</div>
+              <input class="field-input" id="csToken" type="password" placeholder="ghp_...">
+            </div>
+            <button class="btn btn-outline btn-block btn-sm" id="csValidateBtn" onclick="csValidateToken()" style="margin-bottom:1rem;">Validate Token</button>
+
+            <div id="csRepoSection" style="display:none;">
+              <div class="field-group">
+                <div class="field-label">Repository</div>
+                <select class="field-input" id="csRepoSelect">
+                  <option value="">Select a repository...</option>
+                </select>
+              </div>
+              <button class="btn btn-primary btn-block" id="csConnectBtn" onclick="csConnect()">Connect Workspace</button>
+            </div>
+          </div>
+
+          <!-- Connected state -->
+          <div id="csActive" style="display:none;">
+            <div class="connection-badge" id="csConnectionBadge">
+              <div class="connection-dot"></div>
+              <div class="connection-info">
+                <div class="connection-repo" id="csRepoName"></div>
+                <div class="connection-meta" id="csSandboxId"></div>
+              </div>
+            </div>
+
+            <div class="field-label" style="margin-bottom:0.4rem;">Files</div>
+            <div class="file-tree" id="csFileTree"></div>
+
+            <div class="sep"></div>
+            <button class="btn btn-danger btn-block btn-sm" onclick="csDisconnect()">Disconnect Workspace</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ═══ MAIN PANEL ═══ -->
+    <main class="main-panel">
+
+      <!-- ── Wireframe Panel ── -->
+      <div class="main-section active" data-panel="wireframe">
+        <div class="panel-tabs">
+          <button class="panel-tab active" onclick="switchWfPanel('preview', this)">Preview</button>
+          <button class="panel-tab" onclick="switchWfPanel('code', this)">Code</button>
+          <button class="panel-tab" onclick="switchWfPanel('tree', this)">Tree</button>
+        </div>
+
+        <!-- Preview -->
+        <div class="wf-panel active" data-wfpanel="preview">
+          <div class="panel-toolbar">
+            <button class="btn btn-outline btn-sm" onclick="wfFullscreen()">Fullscreen</button>
           </div>
           <iframe class="preview-frame" id="previewFrame"></iframe>
           <div class="element-tooltip" id="elementTooltip"></div>
         </div>
 
         <!-- Code -->
-        <div class="panel">
-          <div class="panel-head">
-            <span class="panel-title">HTML Source</span>
-            <div class="panel-actions">
-              <button class="panel-btn" onclick="copyCode()">Copy</button>
-              <button class="panel-btn" onclick="downloadCode()">Download</button>
-            </div>
+        <div class="wf-panel" data-wfpanel="code">
+          <div class="panel-toolbar">
+            <button class="btn btn-outline btn-sm" onclick="wfCopyCode()">Copy</button>
+            <button class="btn btn-outline btn-sm" onclick="wfDownload()">Download</button>
           </div>
           <pre class="code-area" id="codeArea"></pre>
         </div>
 
-        <!-- Component Tree -->
-        <div class="panel tree-panel">
-          <div class="panel-head">
-            <span class="panel-title">Component Tree</span>
-          </div>
+        <!-- Tree -->
+        <div class="wf-panel" data-wfpanel="tree">
           <div class="tree-area" id="treeArea"></div>
         </div>
-
       </div>
 
-      <!-- Refine bar -->
-      <div class="refine-bar" id="refineBar">
-        <div class="input-row">
-          <textarea id="refinePrompt" rows="2" placeholder="Describe what to change..."></textarea>
-          <div class="input-actions">
-            <button class="btn-generate" id="refineBtn" onclick="refine()">Refine</button>
+      <!-- ── Storybook Panel ── -->
+      <div class="main-section" data-panel="storybook">
+        <div class="panel-tabs">
+          <button class="panel-tab active" id="sbTabLog" onclick="switchSbPanel('log')">Agent Log</button>
+          <button class="panel-tab" id="sbTabPreview" onclick="switchSbPanel('preview')">Preview</button>
+          <div class="sb-tabs-spacer"></div>
+          <button class="btn btn-outline btn-sm sb-run-btn" id="sbRunBtn" onclick="sbRunApp()">Run Storybook</button>
+        </div>
+        <div class="sb-log" id="sbLog" data-sbpanel="log">
+          <div class="sb-log-empty" id="sbLogEmpty">Run a Storybook plan to see output here</div>
+        </div>
+        <div class="sb-preview" data-sbpanel="preview">
+          <div class="preview-header">
+            <span id="sbPreviewStatus">Click "Run Storybook" to start the preview</span>
+            <div class="btn-row">
+              <button class="btn btn-outline btn-sm" onclick="sbRefreshPreview()">Refresh</button>
+              <button class="btn btn-outline btn-sm" onclick="sbOpenPreviewExternal()">External</button>
+            </div>
           </div>
+          <iframe class="preview-iframe" id="sbPreviewFrame"></iframe>
         </div>
       </div>
 
-    </div>
+      <!-- ── Codespace Panel ── -->
+      <div class="main-section" data-panel="codespace">
+        <div class="cs-panel">
+          <!-- Editor + Preview split -->
+          <div class="cs-split" id="csSplit">
+            <!-- Editor -->
+            <div class="editor-area" id="csEditorPane">
+              <div class="editor-tabs" id="csEditorTabs"></div>
+              <div class="editor-empty" id="csEditorEmpty">Select a file from the sidebar to edit</div>
+              <textarea class="editor-textarea" id="csEditor" style="display:none;"></textarea>
+              <div class="editor-toolbar" id="csEditorToolbar" style="display:none;">
+                <span id="csEditorPath"></span>
+                <div style="display:flex; gap:0.4rem;">
+                  <button class="btn btn-outline btn-sm" onclick="csRevertFile()">Revert</button>
+                  <button class="btn btn-primary btn-sm" onclick="csSaveFile()">Save</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Terminal -->
+          <div class="terminal-area">
+            <div class="terminal-header">
+              <span>Terminal</span>
+              <button class="btn btn-outline btn-sm" style="padding:0.2rem 0.5rem; font-size:0.65rem;" onclick="csClearTerminal()">Clear</button>
+            </div>
+            <div class="terminal-output" id="csTerminal"></div>
+            <div class="terminal-input-row">
+              <span class="terminal-prompt">$</span>
+              <input class="terminal-cmd" id="csTermCmd" placeholder="Type a command..." onkeydown="if(event.key==='Enter')csRunCmd()">
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
   </div>
 
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
   <script>
+    /* ═══════════════════════════════════════════════════════════════
+       STATE
+       ═══════════════════════════════════════════════════════════════ */
     const API = '';
-    let lastCode = '';
-    let currentWireframeId = null;
+    const state = {
+      activeWorkflow: 'wireframe',
+      wireframe: { lastCode: '', wireframeId: null },
+      storybook: {
+        phase: 'idle', // idle | planning | approval | applying | done
+        approvalToken: null,
+        approvalData: null,
+        logs: [],
+      },
+      codespace: {
+        githubToken: null,
+        tokenInfo: null,
+        userId: null,
+        workspace: null,
+        openFiles: [],   // [{ path, content, original }]
+        activeFileIdx: -1,
+      },
+    };
 
-    function setStatus(text, isError) {
-      const bar = document.getElementById('statusBar');
-      const txt = document.getElementById('statusText');
-      bar.className = 'status-bar ' + (isError ? 'error' : 'active');
-      txt.textContent = text;
-      document.getElementById('statusSpinner').style.display = isError ? 'none' : 'block';
+    /* ═══════════════════════════════════════════════════════════════
+       UTILITIES
+       ═══════════════════════════════════════════════════════════════ */
+    function esc(s) { return s ? s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') : ''; }
+    function now() { return new Date().toLocaleTimeString('en-GB', { hour12: false }); }
+
+    function toast(msg, type = '') {
+      const el = document.createElement('div');
+      el.className = 'toast' + (type ? ' toast-' + type : '');
+      el.textContent = msg;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => el.remove(), 4000);
     }
-    function hideStatus() { document.getElementById('statusBar').className = 'status-bar'; }
 
-    function streamGenerate(body) {
+    async function apiPost(path, body = {}) {
+      const res = await fetch(API + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
+        throw new Error(err.detail || `HTTP ${res.status}`);
+      }
+      return res.json();
+    }
+
+    async function apiGet(path) {
+      const res = await fetch(API + path);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
+        throw new Error(err.detail || `HTTP ${res.status}`);
+      }
+      return res.json();
+    }
+
+    async function apiDel(path, body = null) {
+      const opts = { method: 'DELETE' };
+      if (body) {
+        opts.headers = { 'Content-Type': 'application/json' };
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(API + path, opts);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
+        throw new Error(err.detail || `HTTP ${res.status}`);
+      }
+      return res.json();
+    }
+
+    /* ── SSE streaming (generic) ── */
+    function streamSSE(url, body, handlers) {
       return new Promise((resolve, reject) => {
-        const btn = document.getElementById(body.html_code ? 'refineBtn' : 'generateBtn');
-        btn.disabled = true;
-        document.getElementById('results').className = 'results';
-
-        fetch(`${API}/generate`, {
+        fetch(API + url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
         }).then(res => {
-          if (!res.ok) {
-            return res.json().then(err => { throw new Error(err.detail || `HTTP ${res.status}`); });
-          }
+          if (!res.ok) return res.json().then(e => { throw new Error(e.detail || `HTTP ${res.status}`); });
 
           const reader = res.body.getReader();
           const decoder = new TextDecoder();
-          let buffer = '';
+          let buf = '';
 
           function read() {
             reader.read().then(({ done, value }) => {
-              if (done) {
-                btn.disabled = false;
-                return;
-              }
-
-              buffer += decoder.decode(value, { stream: true });
-              const lines = buffer.split('\n');
-              buffer = lines.pop();
-
-              let eventType = '';
+              if (done) { resolve(); return; }
+              buf += decoder.decode(value, { stream: true });
+              const lines = buf.split('\n');
+              buf = lines.pop();
+              let evtType = '';
               for (const line of lines) {
-                if (line.startsWith('event: ')) {
-                  eventType = line.slice(7);
-                } else if (line.startsWith('data: ')) {
-                  const data = JSON.parse(line.slice(6));
-                  handleSSE(eventType, data);
-                  if (eventType === 'result') resolve(data);
-                  if (eventType === 'error') reject(new Error(data.detail));
+                if (line.startsWith('event: ')) evtType = line.slice(7).trim();
+                else if (line.startsWith('data: ')) {
+                  try {
+                    const data = JSON.parse(line.slice(6));
+                    if (handlers[evtType]) handlers[evtType](data);
+                    if (evtType === 'result') resolve(data);
+                    if (evtType === 'error') reject(new Error(data.detail || data.content || 'Unknown error'));
+                  } catch (_) {}
                 }
               }
               read();
-            }).catch(err => {
-              btn.disabled = false;
-              reject(err);
-            });
+            }).catch(reject);
           }
           read();
-        }).catch(err => {
-          btn.disabled = false;
-          reject(err);
-        });
+        }).catch(reject);
       });
     }
 
-    function handleSSE(event, data) {
-      if (event === 'phase') {
-        setStatus(`Phase ${data.phase}/${data.total} — ${data.message}`);
-      } else if (event === 'result') {
-        hideStatus();
-        renderResults(data);
-      } else if (event === 'error') {
-        setStatus('Error: ' + data.detail, true);
-      }
+    /* ═══════════════════════════════════════════════════════════════
+       WORKFLOW SWITCHING
+       ═══════════════════════════════════════════════════════════════ */
+    function switchWorkflow(name) {
+      state.activeWorkflow = name;
+      document.querySelectorAll('.wf-tab').forEach(t => t.classList.toggle('active', t.textContent.toLowerCase() === name));
+      document.querySelectorAll('.sidebar-section').forEach(s => s.classList.toggle('active', s.dataset.sidebar === name));
+      document.querySelectorAll('.main-section').forEach(s => s.classList.toggle('active', s.dataset.panel === name));
+      if (name === 'storybook') sbLoadWireframes();
+      csSaveState();
     }
 
-    async function generate() {
-      const prompt = document.getElementById('prompt').value.trim();
-      if (!prompt) return;
-      try {
-        await streamGenerate({ prompt });
-      } catch (err) {
-        setStatus('Error: ' + err.message, true);
-        document.getElementById('generateBtn').disabled = false;
-      }
+    function switchWfPanel(name, tabEl) {
+      document.querySelectorAll('.panel-tab').forEach(t => {
+        if (t.closest('[data-panel="wireframe"]')) t.classList.toggle('active', t === tabEl);
+      });
+      document.querySelectorAll('.wf-panel').forEach(p => p.classList.toggle('active', p.dataset.wfpanel === name));
     }
 
-    async function refine() {
-      const instruction = document.getElementById('refinePrompt').value.trim();
-      if (!instruction || !lastCode || !currentWireframeId) return;
-      try {
-        await streamGenerate({ prompt: instruction, wireframe_id: currentWireframeId, html_code: lastCode });
-        document.getElementById('refinePrompt').value = '';
-      } catch (err) {
-        setStatus('Error: ' + err.message, true);
-        document.getElementById('refineBtn').disabled = false;
-      }
-    }
-
-    // Script injected into the wireframe iframe for hover/click interaction
+    /* ═══════════════════════════════════════════════════════════════
+       WIREFRAME
+       ═══════════════════════════════════════════════════════════════ */
     const WIREFRAME_INTERACT_SCRIPT = `<script>
 (function(){
   let highlighted = null;
@@ -733,17 +1392,13 @@
 <\/script>`;
 
     function injectInteractScript(html) {
-      if (html.includes('</body>')) {
-        return html.replace('</body>', WIREFRAME_INTERACT_SCRIPT + '</body>');
-      }
+      if (html.includes('</body>')) return html.replace('</body>', WIREFRAME_INTERACT_SCRIPT + '</body>');
       return html + WIREFRAME_INTERACT_SCRIPT;
     }
 
-    // Listen for messages from the wireframe iframe
     window.addEventListener('message', function(e) {
       const tooltip = document.getElementById('elementTooltip');
       if (!e.data || !e.data.type) return;
-
       if (e.data.type === 'wireframe-hover' || e.data.type === 'wireframe-click') {
         const displayName = e.data.label || e.data.name || e.data.id;
         tooltip.innerHTML =
@@ -756,65 +1411,921 @@
       }
     });
 
-    function renderResults(data) {
-      lastCode = data.html_code;
-      currentWireframeId = data.wireframe_id || currentWireframeId;
-      document.getElementById('results').className = 'results visible';
-      document.getElementById('refineBar').style.display = 'block';
-
-      // Preview — inject interaction script
+    function wfRenderResults(data) {
+      state.wireframe.lastCode = data.html_code;
+      state.wireframe.wireframeId = data.wireframe_id || state.wireframe.wireframeId;
       document.getElementById('previewFrame').srcdoc = injectInteractScript(data.html_code);
-
-      // Code — show original without injected script
       document.getElementById('codeArea').textContent = data.html_code;
-
-      // Component tree
-      document.getElementById('treeArea').innerHTML = renderTree(data.component_tree, 0);
+      document.getElementById('treeArea').innerHTML = wfRenderTree(data.component_tree);
+      document.getElementById('wfRefineSection').style.display = 'block';
+      document.getElementById('wfIdBadge').textContent = 'ID: ' + state.wireframe.wireframeId;
     }
 
-    function renderTree(nodes) {
+    function wfRenderTree(nodes) {
       if (!nodes || !nodes.length) return '';
-      // If top-level has a single root, render it directly
-      if (nodes.length === 1) return renderNode(nodes[0]);
-      // Multiple roots – wrap them in a virtual container
-      return nodes.map(n => renderNode(n)).join('');
+      return nodes.map(n => wfRenderNode(n)).join('');
     }
 
-    function renderNode(n) {
+    function wfRenderNode(n) {
       const labelHtml = n.label ? `<span class="tree-label">${esc(n.label)}</span>` : '';
       const idHtml = n.id ? `<span class="tree-id">${esc(n.id)}</span>` : '';
-      const box = `<span class="tree-box" ${n.id ? 'data-id="'+esc(n.id)+'"' : ''}><span class="tree-tag">&lt;${esc(n.tag)}&gt;</span><span class="tree-name">${esc(n.name)}</span>${labelHtml}${idHtml}</span>`;
+      const box = `<span class="tree-box" ${n.id ? 'data-id="' + esc(n.id) + '"' : ''}><span class="tree-tag">&lt;${esc(n.tag)}&gt;</span><span class="tree-name">${esc(n.name)}</span>${labelHtml}${idHtml}</span>`;
       const kids = n.children && n.children.length
-        ? `<span class="tree-connector"></span><span class="tree-children" data-count="${n.children.length}">${n.children.map(c => `<span class="tree-child">${renderNode(c)}</span>`).join('')}</span>`
+        ? `<span class="tree-connector"></span><span class="tree-children">${n.children.map(c => `<span class="tree-child">${wfRenderNode(c)}</span>`).join('')}</span>`
         : '';
       return `<span class="tree-node">${box}${kids}</span>`;
     }
 
-    function esc(s) { return s ? s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : ''; }
-
-    function copyCode() {
-      if (lastCode) navigator.clipboard.writeText(lastCode).then(() => {
-        const btn = event.target; btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1500);
-      });
+    async function wfGenerate() {
+      const prompt = document.getElementById('prompt').value.trim();
+      if (!prompt) return;
+      const btn = document.getElementById('generateBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner spinner-sm"></span> Generating...';
+      try {
+        await streamSSE('/generate', { prompt }, {
+          phase(d) { btn.innerHTML = '<span class="spinner spinner-sm"></span> ' + esc(d.message); },
+          result(d) { wfRenderResults(d); },
+          error(d) { toast(d.detail, 'error'); },
+        });
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generate Wireframe';
+      }
     }
-    function downloadCode() {
-      if (!lastCode) return;
-      const blob = new Blob([lastCode], { type: 'text/html' });
+
+    async function wfRefine() {
+      const instruction = document.getElementById('refinePrompt').value.trim();
+      if (!instruction || !state.wireframe.lastCode || !state.wireframe.wireframeId) return;
+      const btn = document.getElementById('refineBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner spinner-sm"></span> Refining...';
+      try {
+        await streamSSE('/generate', {
+          prompt: instruction,
+          wireframe_id: state.wireframe.wireframeId,
+          html_code: state.wireframe.lastCode,
+        }, {
+          phase(d) { btn.innerHTML = '<span class="spinner spinner-sm"></span> ' + esc(d.message); },
+          result(d) { wfRenderResults(d); document.getElementById('refinePrompt').value = ''; },
+          error(d) { toast(d.detail, 'error'); },
+        });
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Refine';
+      }
+    }
+
+    function wfCopyCode() {
+      if (state.wireframe.lastCode) navigator.clipboard.writeText(state.wireframe.lastCode).then(() => toast('Copied!', 'success'));
+    }
+    function wfDownload() {
+      if (!state.wireframe.lastCode) return;
+      const blob = new Blob([state.wireframe.lastCode], { type: 'text/html' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
       a.download = 'wireframe.html'; a.click();
     }
-    function openFullscreen() {
-      if (!lastCode) return;
-      const w = window.open(); w.document.write(lastCode); w.document.close();
+    function wfFullscreen() {
+      if (!state.wireframe.lastCode) return;
+      const w = window.open(); w.document.write(state.wireframe.lastCode); w.document.close();
     }
 
-    // Enter key to submit
+    // Enter key shortcuts
     document.getElementById('prompt').addEventListener('keydown', e => {
-      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); generate(); }
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); wfGenerate(); }
     });
     document.getElementById('refinePrompt').addEventListener('keydown', e => {
-      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); refine(); }
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); wfRefine(); }
     });
+
+    /* ═══════════════════════════════════════════════════════════════
+       STORYBOOK AGENT
+       ═══════════════════════════════════════════════════════════════ */
+    /* ── Storybook Preview ── */
+    let sbPreviewUrl = '';
+
+    function switchSbPanel(name) {
+      document.getElementById('sbTabLog').classList.toggle('active', name === 'log');
+      document.getElementById('sbTabPreview').classList.toggle('active', name === 'preview');
+      const logEl = document.getElementById('sbLog');
+      const preEl = document.querySelector('[data-sbpanel="preview"]');
+      if (name === 'preview') {
+        logEl.style.display = 'none';
+        preEl.style.display = 'flex';
+      } else {
+        logEl.style.display = 'block';
+        preEl.style.display = 'none';
+      }
+    }
+
+    async function sbRunApp() {
+      if (!state.codespace.userId) {
+        toast('Connect a workspace first', 'error');
+        return;
+      }
+      const btn = document.getElementById('sbRunBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner spinner-sm"></span> Starting...';
+      document.getElementById('sbPreviewStatus').textContent = 'Installing dependencies and starting app (this may take 1–2 minutes)...';
+      switchSbPanel('preview');
+      try {
+        const data = await apiPost(`/storybook/preview/${state.codespace.userId}`, {});
+        sbPreviewUrl = data.url;
+        document.getElementById('sbPreviewFrame').src = sbPreviewUrl;
+        document.getElementById('sbPreviewStatus').textContent = 'Preview: ' + sbPreviewUrl;
+        toast('Storybook preview ready', 'success');
+      } catch (err) {
+        toast('Failed to start: ' + err.message, 'error');
+        document.getElementById('sbPreviewStatus').textContent = 'Failed: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Run Storybook';
+      }
+    }
+
+    function sbRefreshPreview() {
+      const frame = document.getElementById('sbPreviewFrame');
+      if (frame.src) frame.src = frame.src;
+    }
+
+    function sbOpenPreviewExternal() {
+      if (sbPreviewUrl) window.open(sbPreviewUrl, '_blank');
+    }
+
+    function sbOpenStoryInPreview(story, clickEvent) {
+      if (!sbPreviewUrl) {
+        toast('Preview not ready yet', 'error');
+        return;
+      }
+      const kebab = story.kebab_name || '';
+      const variant = story.variant || 'base';
+      const storyId = `${kebab}--${variant}`;
+      const base = sbPreviewUrl.split('?')[0];
+      const url = `${base}?path=/story/${storyId}`;
+      document.getElementById('sbPreviewFrame').src = url;
+      switchSbPanel('preview');
+      // Mark this story as active across all story lists
+      document.querySelectorAll('.stories-list .story-item').forEach(el => el.classList.remove('active'));
+      if (clickEvent && clickEvent.currentTarget) {
+        clickEvent.currentTarget.classList.add('active');
+      }
+    }
+
+    function renderAppStoriesList(containerId, stories) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      if (!stories || !stories.length) {
+        el.innerHTML = '<div class="story-item">No stories</div>';
+        return;
+      }
+      el.innerHTML = '';
+      stories.forEach(s => {
+        const div = document.createElement('div');
+        div.className = 'story-item';
+        div.textContent = s.component_name + (s.variant ? ' · ' + s.variant : '');
+        div.title = s.path;
+        div.addEventListener('click', (ev) => sbOpenStoryInPreview(s, ev));
+        el.appendChild(div);
+      });
+    }
+
+    /* ── Wireframe list for storybook ── */
+    let sbWireframesLoaded = false;
+
+    async function sbLoadWireframes() {
+      if (sbWireframesLoaded) return;
+      const container = document.getElementById('sbWireframeList');
+      try {
+        const wireframes = await apiGet('/wireframes?limit=50');
+        sbWireframesLoaded = true;
+        if (!wireframes || wireframes.length === 0) {
+          container.innerHTML = '<div class="wf-list-empty">No wireframes yet. Generate one first.</div>';
+          return;
+        }
+        container.innerHTML = '';
+        wireframes.forEach(w => {
+          const id = w._id || w.wireframe_id || '';
+          const prompt = w.prompt || '(no prompt)';
+          const date = w.updated_at ? new Date(w.updated_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+          const item = document.createElement('div');
+          item.className = 'wf-list-item';
+          item.dataset.wfid = id;
+          item.innerHTML = `<div class="wf-list-info">
+              <div class="wf-list-prompt">${esc(prompt)}</div>
+              <div class="wf-list-meta">
+                <span class="wf-list-id">${esc(id)}</span>
+                ${date ? '<span>' + esc(date) + '</span>' : ''}
+              </div>
+            </div>`;
+          item.addEventListener('click', () => {
+            document.querySelectorAll('.wf-list-item').forEach(i => i.classList.remove('selected'));
+            item.classList.add('selected');
+            document.getElementById('sbWireframeId').value = id;
+            // Auto-start the plan
+            sbPlan();
+          });
+          container.appendChild(item);
+        });
+      } catch (err) {
+        container.innerHTML = '<div class="wf-list-empty">Failed to load wireframes</div>';
+      }
+    }
+
+    function sbLog(text, cls = 'log-msg') {
+      const container = document.getElementById('sbLog');
+      const empty = document.getElementById('sbLogEmpty');
+      if (empty) empty.style.display = 'none';
+      const line = document.createElement('div');
+      line.className = 'log-line ' + cls;
+      line.innerHTML = `<span class="log-time">${now()}</span><span class="log-text">${esc(text)}</span>`;
+      container.appendChild(line);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function sbLogDiffs(diffs) {
+      const container = document.getElementById('sbLog');
+
+      // Add expand/collapse all button
+      const toolbar = document.createElement('div');
+      toolbar.style.cssText = 'display:flex;gap:0.5rem;margin:0.5rem 0;';
+      toolbar.innerHTML = `<button class="btn btn-outline btn-sm" onclick="sbToggleAllDiffs(true)">Expand All</button>
+        <button class="btn btn-outline btn-sm" onclick="sbToggleAllDiffs(false)">Collapse All</button>`;
+      container.appendChild(toolbar);
+
+      for (const d of diffs) {
+        const sec = document.createElement('div');
+        sec.className = 'diff-section';
+        const statusBadge = d.status === 'created'
+          ? '<span class="badge badge-success">new</span>'
+          : '<span class="badge badge-info">modified</span>';
+        sec.innerHTML = `
+          <div class="diff-header" onclick="this.classList.toggle('open')">
+            <span class="diff-chevron">&#9654;</span>
+            ${esc(d.path)} ${statusBadge}
+          </div>
+          <div class="diff-body">${renderDiffLines(d.diff || '')}</div>`;
+        container.appendChild(sec);
+      }
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function renderDiffLines(diffText) {
+      if (!diffText) return '<div class="diff-line diff-ctx">(no diff available)</div>';
+      return diffText.split('\n').map(line => {
+        let cls = 'diff-ctx';
+        if (line.startsWith('+')) cls = 'diff-add';
+        else if (line.startsWith('-')) cls = 'diff-del';
+        else if (line.startsWith('@@')) cls = 'diff-hunk';
+        return `<div class="diff-line ${cls}">${esc(line)}</div>`;
+      }).join('');
+    }
+
+    function sbToggleAllDiffs(expand) {
+      document.querySelectorAll('#sbLog .diff-header').forEach(h => {
+        if (expand) h.classList.add('open');
+        else h.classList.remove('open');
+      });
+    }
+
+    function sbSetPhase(phase) {
+      state.storybook.phase = phase;
+      document.getElementById('sbStart').style.display = phase === 'idle' ? 'block' : 'none';
+      document.getElementById('sbPlanning').style.display = phase === 'planning' ? 'block' : 'none';
+      document.getElementById('sbApproval').style.display = phase === 'approval' ? 'block' : 'none';
+      document.getElementById('sbDone').style.display = phase === 'done' ? 'block' : 'none';
+    }
+
+    function sbReset() {
+      state.storybook = { phase: 'idle', approvalToken: null, approvalData: null, logs: [] };
+      sbSetPhase('idle');
+      document.getElementById('sbLog').innerHTML = '<div class="sb-log-empty" id="sbLogEmpty">Run a Storybook plan to see output here</div>';
+    }
+
+    async function sbPlan() {
+      const wireframeId = document.getElementById('sbWireframeId').value.trim();
+      if (!wireframeId) { toast('Wireframe ID is required', 'error'); return; }
+
+      const btn = document.getElementById('sbPlanBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner spinner-sm"></span> Planning...';
+      sbSetPhase('planning');
+
+      // Clear log and switch to Preview tab immediately so the user sees
+      // the preview loading as soon as the dev server is ready.
+      document.getElementById('sbLog').innerHTML = '';
+      switchSbPanel('preview');
+      document.getElementById('sbPreviewStatus').textContent =
+        'Starting storybook dev server in sandbox (this takes 1-2 min on first run)...';
+
+      sbLog('Starting Storybook plan for wireframe: ' + wireframeId, 'log-info');
+
+      if (!state.codespace.userId) {
+        toast('Connect a workspace in the Codespace tab first', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Plan Storybook';
+        sbSetPhase('idle');
+        return;
+      }
+
+      try {
+        const sbBody = { wireframe_id: wireframeId, user_id: state.codespace.userId };
+        await streamSSE('/storybook/agent', sbBody, {
+          message(d) { sbLog(d.content); },
+          app_stories(d) {
+            const stories = d.stories || [];
+            // Populate BOTH the planning sidebar and the approval sidebar
+            renderAppStoriesList('sbPlanningStoriesList', stories);
+            renderAppStoriesList('sbStoriesList', stories);
+          },
+          preview_ready(d) {
+            sbPreviewUrl = d.url || '';
+            if (sbPreviewUrl) {
+              const frame = document.getElementById('sbPreviewFrame');
+              frame.src = sbPreviewUrl;
+              document.getElementById('sbPreviewStatus').textContent = 'Preview: ' + sbPreviewUrl + ' (waiting for server...)';
+              switchSbPanel('preview');
+              sbLog('Preview URL: ' + sbPreviewUrl + ' (loading...)', 'log-info');
+              // Auto-retry loading the iframe every 5s until the dev server
+              // starts responding. Stop after 3 minutes.
+              if (window._sbPreviewRetryTimer) clearInterval(window._sbPreviewRetryTimer);
+              let attempts = 0;
+              window._sbPreviewRetryTimer = setInterval(() => {
+                attempts++;
+                if (attempts > 36 || frame.src !== sbPreviewUrl) {
+                  clearInterval(window._sbPreviewRetryTimer);
+                  return;
+                }
+                // Force iframe reload
+                frame.src = sbPreviewUrl + '?t=' + Date.now();
+              }, 5000);
+              // Clear the retry timer once the iframe fires load event
+              frame.onload = () => {
+                document.getElementById('sbPreviewStatus').textContent = 'Preview: ' + sbPreviewUrl;
+                if (window._sbPreviewRetryTimer) {
+                  clearInterval(window._sbPreviewRetryTimer);
+                  window._sbPreviewRetryTimer = null;
+                }
+              };
+            }
+          },
+          approval_required(d) {
+            state.storybook.approvalToken = d.approval_token;
+            state.storybook.approvalData = d;
+
+            // Render stats
+            document.getElementById('sbStats').innerHTML = `
+              <div class="stats-grid">
+                <div class="stat-item"><div class="stat-value">${d.required_components || 0}</div><div class="stat-label">Required</div></div>
+                <div class="stat-item"><div class="stat-value">${d.existing_stories || 0}</div><div class="stat-label">Existing</div></div>
+                <div class="stat-item"><div class="stat-value" style="color:var(--warning)">${d.missing_components || 0}</div><div class="stat-label">Missing</div></div>
+                <div class="stat-item"><div class="stat-value" style="color:var(--success)">${d.changed_files || 0}</div><div class="stat-label">Changes</div></div>
+              </div>`;
+
+            // Render changes list
+            const changes = d.proposed_changes || [];
+            document.getElementById('sbChanges').innerHTML = changes.map(c =>
+              `<div class="change-item">
+                <span class="badge ${c.status === 'created' ? 'badge-success' : 'badge-info'}">${c.status}</span>
+                <span class="ft-name">${esc(c.path)}</span>
+              </div>`
+            ).join('');
+
+            // Show diffs in log
+            if (d.diffs && d.diffs.length) {
+              sbLog('─── Proposed diffs ───', 'log-info');
+              sbLogDiffs(d.diffs);
+            }
+
+            // Render the stories-for-this-app list in the approval sidebar
+            renderAppStoriesList('sbStoriesList', d.app_stories || []);
+
+            sbSetPhase('approval');
+          },
+          result(d) {
+            if (state.storybook.phase === 'approval') return; // approval_required already handled
+            if (d.committed_to_image) {
+              sbLog('Committed to image: ' + d.committed_to_image, 'log-ok');
+            }
+            sbLog(d.content || 'Done.', 'log-ok');
+            if (state.storybook.phase !== 'approval') {
+              document.getElementById('sbDoneMsg').innerHTML =
+                `<span style="color:var(--success);">${esc(d.content || 'Done.')}</span>`;
+              sbSetPhase('done');
+            }
+          },
+          error(d) { sbLog(d.detail || d.content || 'Error', 'log-err'); },
+        });
+      } catch (err) {
+        sbLog('Error: ' + err.message, 'log-err');
+        if (state.storybook.phase !== 'approval') {
+          document.getElementById('sbDoneMsg').innerHTML =
+            `<span style="color:var(--error);">${esc(err.message)}</span>`;
+          sbSetPhase('done');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Plan Storybook';
+      }
+    }
+
+    async function sbApprove() {
+      if (!state.storybook.approvalToken) return;
+      const btn = document.getElementById('sbApproveBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner spinner-sm"></span> Applying...';
+      document.getElementById('sbRejectBtn').disabled = true;
+
+      sbLog('Approving changes...', 'log-info');
+
+      try {
+        const approveBody = { approve_changes: true, approval_token: state.storybook.approvalToken };
+        if (state.codespace.userId) approveBody.user_id = state.codespace.userId;
+        await streamSSE('/storybook/agent', approveBody, {
+          message(d) { sbLog(d.content); },
+          result(d) {
+            sbLog(d.content || 'Applied and committed.', 'log-ok');
+            if (d.committed_to_image) sbLog('Image updated: ' + d.committed_to_image, 'log-ok');
+            document.getElementById('sbDoneMsg').innerHTML =
+              `<span style="color:var(--success);">${esc(d.content || 'Applied and committed.')}</span>`;
+            sbSetPhase('done');
+          },
+          error(d) { sbLog(d.detail || d.content || 'Error', 'log-err'); },
+        });
+      } catch (err) {
+        sbLog('Error: ' + err.message, 'log-err');
+        toast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Approve';
+        document.getElementById('sbRejectBtn').disabled = false;
+      }
+    }
+
+    async function sbReject() {
+      if (!state.storybook.approvalToken) return;
+      const btn = document.getElementById('sbRejectBtn');
+      btn.disabled = true;
+      document.getElementById('sbApproveBtn').disabled = true;
+
+      sbLog('Rejecting changes...', 'log-info');
+
+      try {
+        const rejectBody = { reject_changes: true, approval_token: state.storybook.approvalToken };
+        if (state.codespace.userId) rejectBody.user_id = state.codespace.userId;
+        await streamSSE('/storybook/agent', rejectBody, {
+          message(d) { sbLog(d.content); },
+          result(d) {
+            sbLog(d.content || 'Rejected.', 'log-info');
+            document.getElementById('sbDoneMsg').innerHTML =
+              `<span style="color:var(--text-muted);">${esc(d.content || 'Changes rejected.')}</span>`;
+            sbSetPhase('done');
+          },
+          error(d) { sbLog(d.detail || d.content || 'Error', 'log-err'); },
+        });
+      } catch (err) {
+        sbLog('Error: ' + err.message, 'log-err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Reject';
+        document.getElementById('sbApproveBtn').disabled = false;
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       CODESPACE
+       ═══════════════════════════════════════════════════════════════ */
+    async function csValidateToken() {
+      const token = document.getElementById('csToken').value.trim();
+      if (!token) { toast('Enter a GitHub token', 'error'); return; }
+      const btn = document.getElementById('csValidateBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner spinner-sm"></span> Validating...';
+      try {
+        const data = await apiPost('/repo-flow/github/token/validate', { github_token: token });
+        if (!data.token_valid) { toast('Token is invalid', 'error'); return; }
+        state.codespace.githubToken = token;
+        state.codespace.tokenInfo = data.token_info;
+        state.codespace.userId = data.token_info?.login || data.token_info?.user || '';
+        toast('Token valid: ' + state.codespace.userId, 'success');
+
+        // Fetch repos
+        const repoData = await apiPost('/repo-flow/github/repos/list', { github_token: token, per_page: 100 });
+        const repoList = repoData.repos?.repos || repoData.repos || [];
+        const select = document.getElementById('csRepoSelect');
+        select.innerHTML = '<option value="">Select a repository...</option>';
+        for (const r of (Array.isArray(repoList) ? repoList : [])) {
+          const selected = r.full_name === state.codespace.savedRepo ? ' selected' : '';
+          select.innerHTML += `<option value="${esc(r.full_name)}"${selected}>${esc(r.full_name)}${r.private ? ' (private)' : ''}</option>`;
+        }
+        document.getElementById('csRepoSection').style.display = 'block';
+        csSaveState();
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Validate Token';
+      }
+    }
+
+    async function csConnect() {
+      const repo = document.getElementById('csRepoSelect').value;
+      const userId = state.codespace.userId;
+      if (!repo) { toast('Select a repository', 'error'); return; }
+      if (!userId) { toast('User ID not available — validate token first', 'error'); return; }
+      const btn = document.getElementById('csConnectBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner spinner-sm"></span> Connecting...';
+      try {
+        const data = await apiPost('/repo-flow/workspaces/connect', {
+          github_token: state.codespace.githubToken,
+          user_id: userId,
+          repo_full_name: repo,
+        });
+        state.codespace.userId = userId;
+        state.codespace.workspace = data.workspace || data;
+        state.codespace.savedRepo = repo;
+        document.getElementById('csRepoName').textContent = repo;
+        document.getElementById('csSandboxId').textContent = 'sandbox: ' + (state.codespace.workspace.sandbox_id || '').slice(0, 12);
+        document.getElementById('csConnect').style.display = 'none';
+        document.getElementById('csActive').style.display = 'block';
+        // Remove the reconnect banner if it exists
+        const banner = document.getElementById('csReconnectBanner');
+        if (banner) banner.remove();
+        toast('Workspace connected' + (data.reused ? ' (reused)' : ''), 'success');
+        csSaveState();
+        await csLoadFileTree('.');
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Connect Workspace';
+      }
+    }
+
+    async function csLoadFileTree(path, parentEl = null) {
+      const userId = state.codespace.userId;
+      if (!userId) return;
+      try {
+        const data = await apiPost(`/repo-flow/workspaces/${userId}/files/list`, { path });
+        const entries = data.entries || [];
+        const container = parentEl || document.getElementById('csFileTree');
+        if (!parentEl) container.innerHTML = '';
+
+        for (const entry of entries) {
+          const fullPath = path === '.' ? entry.name : path + '/' + entry.name;
+          const isDir = entry.type === 'directory';
+          const node = document.createElement('div');
+
+          const row = document.createElement('div');
+          row.className = 'ft-node';
+          row.style.paddingLeft = (parentEl ? '0.6rem' : '0.6rem');
+          row.innerHTML = `<span class="ft-icon">${isDir ? '&#128193;' : '&#128196;'}</span><span class="ft-name">${esc(entry.name)}</span>`;
+
+          if (isDir) {
+            const childContainer = document.createElement('div');
+            childContainer.className = 'ft-children';
+            let loaded = false;
+            row.addEventListener('click', async () => {
+              if (!loaded) {
+                await csLoadFileTree(fullPath, childContainer);
+                loaded = true;
+              }
+              childContainer.classList.toggle('open');
+            });
+            node.appendChild(row);
+            node.appendChild(childContainer);
+          } else {
+            row.addEventListener('click', () => csOpenFile(fullPath));
+            node.appendChild(row);
+          }
+          container.appendChild(node);
+        }
+      } catch (err) {
+        toast('Failed to list files: ' + err.message, 'error');
+      }
+    }
+
+    async function csOpenFile(path) {
+      const userId = state.codespace.userId;
+      if (!userId) return;
+
+      // Check if already open
+      const existing = state.codespace.openFiles.findIndex(f => f.path === path);
+      if (existing >= 0) {
+        csActivateTab(existing);
+        return;
+      }
+
+      try {
+        const data = await apiPost(`/repo-flow/workspaces/${userId}/files/read`, { path });
+        state.codespace.openFiles.push({ path, content: data.content, original: data.content });
+        csActivateTab(state.codespace.openFiles.length - 1);
+        csRenderTabs();
+      } catch (err) {
+        toast('Failed to read file: ' + err.message, 'error');
+      }
+    }
+
+    function csRenderTabs() {
+      const tabs = document.getElementById('csEditorTabs');
+      tabs.innerHTML = state.codespace.openFiles.map((f, i) => {
+        const name = f.path.split('/').pop();
+        const dirty = f.content !== f.original ? ' *' : '';
+        return `<div class="editor-tab ${i === state.codespace.activeFileIdx ? 'active' : ''}" onclick="csActivateTab(${i})">
+          ${esc(name)}${dirty}
+          <span class="tab-close" onclick="event.stopPropagation(); csCloseTab(${i})">&#10005;</span>
+        </div>`;
+      }).join('');
+    }
+
+    function csActivateTab(idx) {
+      // Save current content before switching
+      if (state.codespace.activeFileIdx >= 0 && state.codespace.activeFileIdx < state.codespace.openFiles.length) {
+        const editor = document.getElementById('csEditor');
+        state.codespace.openFiles[state.codespace.activeFileIdx].content = editor.value;
+      }
+
+      state.codespace.activeFileIdx = idx;
+      const file = state.codespace.openFiles[idx];
+      if (!file) return;
+
+      document.getElementById('csEditorEmpty').style.display = 'none';
+      document.getElementById('csEditor').style.display = 'block';
+      document.getElementById('csEditorToolbar').style.display = 'flex';
+      document.getElementById('csEditor').value = file.content;
+      document.getElementById('csEditorPath').textContent = file.path;
+      csRenderTabs();
+    }
+
+    function csCloseTab(idx) {
+      state.codespace.openFiles.splice(idx, 1);
+      if (state.codespace.openFiles.length === 0) {
+        state.codespace.activeFileIdx = -1;
+        document.getElementById('csEditorEmpty').style.display = 'flex';
+        document.getElementById('csEditor').style.display = 'none';
+        document.getElementById('csEditorToolbar').style.display = 'none';
+      } else {
+        state.codespace.activeFileIdx = Math.min(idx, state.codespace.openFiles.length - 1);
+        csActivateTab(state.codespace.activeFileIdx);
+      }
+      csRenderTabs();
+    }
+
+    async function csSaveFile() {
+      const idx = state.codespace.activeFileIdx;
+      if (idx < 0) return;
+      const file = state.codespace.openFiles[idx];
+      const editor = document.getElementById('csEditor');
+      file.content = editor.value;
+      try {
+        await apiPost(`/repo-flow/workspaces/${state.codespace.userId}/files/write`, {
+          path: file.path,
+          content: file.content,
+        });
+        file.original = file.content;
+        toast('Saved: ' + file.path, 'success');
+        csRenderTabs();
+        await csLoadFileTree('.');
+        // Auto-sync to GitHub
+        csAutoSync(file.path);
+      } catch (err) {
+        toast('Failed to save: ' + err.message, 'error');
+      }
+    }
+
+    function csRevertFile() {
+      const idx = state.codespace.activeFileIdx;
+      if (idx < 0) return;
+      const file = state.codespace.openFiles[idx];
+      file.content = file.original;
+      document.getElementById('csEditor').value = file.original;
+      csRenderTabs();
+    }
+
+    // Ctrl+S to save
+    document.getElementById('csEditor').addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        csSaveFile();
+      }
+    });
+
+    /* ── Auto Sync ── */
+    async function csAutoSync(filePath) {
+      if (!state.codespace.userId) return;
+      const fileName = filePath.split('/').pop();
+      const msg = `Update ${fileName}`;
+      try {
+        const data = await apiPost(`/repo-flow/workspaces/${state.codespace.userId}/git/sync`, { message: msg });
+        const status = data.sync?.status || 'unknown';
+        if (status === 'pushed') {
+          toast('Synced to GitHub: ' + msg, 'success');
+        }
+        // Silently ignore nothing_to_commit
+      } catch (_) {
+        // Auto-sync failures are non-critical — don't bother the user
+      }
+    }
+
+    /* ── Terminal ── */
+    async function csRunCmd() {
+      const input = document.getElementById('csTermCmd');
+      const cmd = input.value.trim();
+      if (!cmd || !state.codespace.userId) return;
+      input.value = '';
+
+      const output = document.getElementById('csTerminal');
+      output.innerHTML += `<div class="cmd-line">${esc(cmd)}</div>`;
+
+      try {
+        const data = await apiPost(`/repo-flow/workspaces/${state.codespace.userId}/commands/run`, { command: cmd });
+        if (data.stdout) output.innerHTML += `<div class="stdout">${esc(data.stdout)}</div>`;
+        if (data.stderr) output.innerHTML += `<div class="stderr">${esc(data.stderr)}</div>`;
+        const color = data.exit_code === 0 ? 'var(--success)' : 'var(--error)';
+        output.innerHTML += `<div style="font-size:0.65rem; color:${color}; margin-bottom:0.3rem;">exit: ${data.exit_code}</div>`;
+        // Refresh file tree after command execution
+        await csLoadFileTree('.');
+      } catch (err) {
+        output.innerHTML += `<div class="stderr">${esc(err.message)}</div>`;
+      }
+      output.scrollTop = output.scrollHeight;
+    }
+
+    function csClearTerminal() {
+      document.getElementById('csTerminal').innerHTML = '';
+    }
+
+    async function csSync() {
+      const msg = document.getElementById('csSyncMsg').value.trim() || 'Sync workspace';
+      try {
+        const data = await apiPost(`/repo-flow/workspaces/${state.codespace.userId}/git/sync`, { message: msg });
+        const status = data.sync?.status || 'unknown';
+        if (status === 'pushed') {
+          toast('Pushed to GitHub: ' + (data.sync.commit_sha || '').slice(0, 8), 'success');
+        } else if (status === 'nothing_to_commit') {
+          toast('Nothing to commit', '');
+        } else {
+          toast('Sync: ' + status + (data.sync?.error ? ' — ' + data.sync.error : ''), 'error');
+        }
+        document.getElementById('csSyncMsg').value = '';
+      } catch (err) {
+        toast('Sync failed: ' + err.message, 'error');
+      }
+    }
+
+    async function csDisconnect() {
+      if (!state.codespace.userId) return;
+      if (!confirm('Disconnect workspace? This will stop the sandbox.')) return;
+      try {
+        await apiDel(`/repo-flow/workspaces/${state.codespace.userId}`);
+        toast('Workspace disconnected', 'success');
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+      state.codespace.workspace = null;
+      state.codespace.githubToken = null;
+      state.codespace.userId = null;
+      state.codespace.openFiles = [];
+      state.codespace.activeFileIdx = -1;
+      csSaveState();
+      document.getElementById('csActive').style.display = 'none';
+      document.getElementById('csConnect').style.display = 'block';
+      document.getElementById('csRepoSection').style.display = 'none';
+      document.getElementById('csToken').value = '';
+      document.getElementById('csEditorEmpty').style.display = 'flex';
+      document.getElementById('csEditor').style.display = 'none';
+      document.getElementById('csEditorToolbar').style.display = 'none';
+      document.getElementById('csEditorTabs').innerHTML = '';
+      document.getElementById('csTerminal').innerHTML = '';
+      document.getElementById('csFileTree').innerHTML = '';
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       STATE PERSISTENCE (localStorage)
+       ═══════════════════════════════════════════════════════════════ */
+    const STORAGE_KEY = 'octo_studio_state';
+
+    function csSaveState() {
+      const data = {
+        activeWorkflow: state.activeWorkflow,
+        codespace: {
+          githubToken: state.codespace.githubToken,
+          userId: state.codespace.userId,
+          tokenInfo: state.codespace.tokenInfo,
+          workspace: state.codespace.workspace,
+          savedRepo: state.codespace.savedRepo
+            || state.codespace.workspace?.repo_full_name
+            || null,
+        },
+        wireframe: {
+          wireframeId: state.wireframe.wireframeId,
+        },
+        storybook: {
+          approvalToken: state.storybook.approvalToken,
+        },
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
+    }
+
+    async function restoreState() {
+      let saved;
+      try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (_) {}
+      if (!saved) return;
+
+      // Restore active workflow tab
+      if (saved.activeWorkflow) {
+        switchWorkflow(saved.activeWorkflow);
+      }
+
+      // Restore wireframe ID
+      if (saved.wireframe?.wireframeId) {
+        state.wireframe.wireframeId = saved.wireframe.wireframeId;
+      }
+
+      // Restore storybook approval token
+      if (saved.storybook?.approvalToken) {
+        state.storybook.approvalToken = saved.storybook.approvalToken;
+      }
+
+      // Restore codespace session (token + repo info always restored, even
+      // if the sandbox has expired — the user just needs to reconnect).
+      if (saved.codespace?.githubToken && saved.codespace?.userId) {
+        state.codespace.githubToken = saved.codespace.githubToken;
+        state.codespace.userId = saved.codespace.userId;
+        state.codespace.tokenInfo = saved.codespace.tokenInfo || null;
+        state.codespace.savedRepo = saved.codespace.savedRepo || null;
+        state.codespace.workspace = saved.codespace.workspace || null;
+
+        // Pre-fill the token field (masked) and select dropdown
+        const tokenField = document.getElementById('csToken');
+        if (tokenField) tokenField.value = state.codespace.githubToken;
+
+        // Try to verify the workspace is still alive
+        let alive = false;
+        try {
+          const ws = await apiGet(`/repo-flow/workspaces/${state.codespace.userId}`);
+          if (ws && ws.sandbox_id) {
+            // Try to actually use the sandbox — list files to check it's reachable
+            try {
+              await apiPost(`/repo-flow/workspaces/${state.codespace.userId}/files/list`, { path: '.' });
+              alive = true;
+              state.codespace.workspace = ws;
+            } catch (_) {
+              alive = false;
+            }
+          }
+        } catch (_) {
+          alive = false;
+        }
+
+        if (alive) {
+          // Workspace still alive — restore connected UI
+          document.getElementById('csRepoName').textContent = state.codespace.workspace?.repo_full_name || state.codespace.savedRepo || '';
+          document.getElementById('csSandboxId').textContent = 'sandbox: ' + (state.codespace.workspace?.sandbox_id || '').slice(0, 12);
+          document.getElementById('csConnect').style.display = 'none';
+          document.getElementById('csActive').style.display = 'block';
+          await csLoadFileTree('.');
+          toast('Workspace session restored', 'success');
+        } else {
+          // Sandbox expired — show a "Reconnect" prompt with the saved repo
+          state.codespace.workspace = null;
+          csSaveState();
+          showReconnectPrompt();
+        }
+      }
+    }
+
+    function showReconnectPrompt() {
+      // Pre-populate the repo dropdown if we have saved info
+      if (state.codespace.savedRepo) {
+        const select = document.getElementById('csRepoSelect');
+        select.innerHTML = `<option value="${esc(state.codespace.savedRepo)}" selected>${esc(state.codespace.savedRepo)}</option>`;
+        document.getElementById('csRepoSection').style.display = 'block';
+      }
+      // Show a banner-style message at the top of the connect section
+      let banner = document.getElementById('csReconnectBanner');
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'csReconnectBanner';
+        banner.className = 'connection-badge';
+        banner.style.borderColor = 'var(--warning)';
+        banner.innerHTML = `
+          <div class="connection-dot" style="background:var(--warning);"></div>
+          <div class="connection-info">
+            <div class="connection-repo">Sandbox expired</div>
+            <div class="connection-meta">Click "Connect Workspace" to start a new sandbox</div>
+          </div>`;
+        const connect = document.getElementById('csConnect');
+        connect.insertBefore(banner, connect.firstChild);
+      }
+    }
+
+    // Save state on key actions
+    restoreState();
   </script>
 </body>
 

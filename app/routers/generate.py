@@ -5,7 +5,8 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
 
 from app.config import Settings, get_settings
-from app.models import GenerateRequest, ErrorResponse
+from app.models.common import ErrorResponse
+from app.models.wireframe import GenerateRequest
 from app.services.openrouter import OpenRouterClient, OpenRouterError
 from app.services.researcher import research_prompt
 from app.services.generator import generate_wireframe

@@ -26,21 +26,32 @@ class OpenRouterClient:
             "X-Title": "Octo Studio",
         }
 
-    async def chat(self, system_prompt: str, user_message: str, model: str | None = None) -> str:
+    async def chat(
+        self,
+        system_prompt: str,
+        user_message: str,
+        model: str | None = None,
+        json_mode: bool = False,
+    ) -> str:
         """Send a chat completion request and return the assistant's message content."""
         model = model or self.settings.default_model
 
-        payload = {
+        payload: dict = {
             "model": model,
             "messages": [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_message},
             ],
             "temperature": 0.3,
-            "max_tokens": 16384,
+            "max_tokens": 32768,
         }
+        if json_mode:
+            payload["response_format"] = {"type": "json_object"}
 
-        logger.info("OpenRouter request: model=%s, prompt_len=%d", model, len(user_message))
+        logger.info(
+            "OpenRouter request: model=%s, prompt_len=%d, json_mode=%s",
+            model, len(user_message), json_mode,
+        )
 
         async with httpx.AsyncClient(timeout=self.settings.request_timeout) as client:
             resp = await client.post(

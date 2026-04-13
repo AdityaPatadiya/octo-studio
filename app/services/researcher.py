@@ -1,6 +1,6 @@
 import logging
 
-from app.models import ResearchResult
+from app.models.wireframe import ResearchResult
 from app.prompts.research import RESEARCH_SYSTEM
 from app.services.openrouter import OpenRouterClient
 

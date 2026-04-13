@@ -10,7 +10,9 @@ from contextlib import asynccontextmanager
 from app.config import get_settings
 from app.database import connect_db, close_db
 from app.routers.generate import router as generate_router
+from app.routers.repo_workspace import router as repo_workspace_router
 from app.routers.wireframes import router as wireframes_router
+from app.routers.storybook import router as storybook_router
 
 # ── Logging ─────────────────────────────────────────────────────────
 
@@ -52,6 +54,7 @@ app = FastAPI(
     redoc_url="/redoc",
     openapi_tags=[
         {"name": "Wireframe", "description": "Core wireframe generation endpoints"},
+        {"name": "GitHub + E2B", "description": "Repository flow with per-user isolated E2B workspaces"},
     ],
 )
 
@@ -78,6 +81,8 @@ async def log_requests(request: Request, call_next):
 
 app.include_router(generate_router)
 app.include_router(wireframes_router)
+app.include_router(storybook_router)
+app.include_router(repo_workspace_router)
 
 
 # ── UI ──────────────────────────────────────────────────────────────

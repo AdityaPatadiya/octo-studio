@@ -10,7 +10,7 @@ Two responsibilities:
 import re
 from uuid import uuid4
 from html.parser import HTMLParser
-from app.models import ComponentNode
+from app.models.wireframe import ComponentNode
 
 # Tags we always include in the tree (structural)
 STRUCTURAL_TAGS = {"body", "header", "nav", "main", "section", "aside", "footer", "article", "form"}

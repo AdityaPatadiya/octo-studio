@@ -1,8 +1,7 @@
 from pydantic import BaseModel, Field
-from enum import Enum
 
 
-# ── Request Models ──────────────────────────────────────────────────
+# ── Request models ──────────────────────────────────────────────────
 
 class GenerateRequest(BaseModel):
     """Request body for wireframe generation or refinement."""
@@ -42,7 +41,7 @@ class GenerateRequest(BaseModel):
     }
 
 
-# ── Internal / LLM Response Models ─────────────────────────────────
+# ── Internal / LLM response models ─────────────────────────────────
 
 class SectionBrief(BaseModel):
     name: str
@@ -52,13 +51,14 @@ class SectionBrief(BaseModel):
 
 class ResearchResult(BaseModel):
     """Structured output from the research phase."""
+
     purpose: str
     audience: str
     sections: list[SectionBrief]
     layout_notes: str = ""
 
 
-# ── Response Models ─────────────────────────────────────────────────
+# ── Response models ─────────────────────────────────────────────────
 
 class ComponentNode(BaseModel):
     """A node in the component tree representing an HTML element / logical component."""
@@ -77,11 +77,3 @@ class GenerateResponse(BaseModel):
     html_code: str = Field(description="Self-contained HTML wireframe with inline gray-scale CSS")
     component_tree: list[ComponentNode] = Field(description="Hierarchical component structure of the generated page")
     model_used: str = Field(description="OpenRouter model ID that was used for generation")
-
-
-class ErrorResponse(BaseModel):
-    """Standard error response."""
-    detail: str
-    error_code: str | None = None
-
-

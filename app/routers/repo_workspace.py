@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from app.config import Settings, get_settings
 from app.models.repo_workspace import (
+    CodespaceChatRequest,
     ConnectWorkspaceRequest,
     CreateRepoRequest,
     GitHubTokenRequest,
@@ -14,8 +15,11 @@ from app.models.repo_workspace import (
     SyncWorkspaceRequest,
     WriteFileRequest,
 )
+from app.services.codespace_chat import process_codespace_chat
 from app.services.e2b_workspace import E2BWorkspaceClient, E2BWorkspaceError
 from app.services.github_repos import GitHubClient, GitHubError
+from app.services.openrouter import OpenRouterClient, OpenRouterError
+from app.services.repo_services_runner import run_all_services
 from app.services.repo_workspace_store import (
     delete_user_workspace,
     get_user_workspace,
@@ -469,6 +473,78 @@ async def run_workspace_command(
         }
     except E2BWorkspaceError as exc:
         _raise_workspace_http_error(exc, endpoint="repo-flow workspace op")
+
+
+@router.post(
+    "/repo-flow/workspaces/{user_id}/services/run-all",
+    summary="Run all monorepo services (frontend + backend + storybook)",
+    description=(
+        "Installs dependencies, runs db:push, and starts the user's cloned "
+        "monorepo services inside their E2B sandbox. Returns the public URLs "
+        "for the frontend (5173), backend (4000), and storybook (6006)."
+    ),
+)
+async def run_workspace_services(
+    user_id: str,
+    settings: Settings = Depends(get_settings),
+):
+    workspace = await _require_workspace(user_id)
+    e2b = E2BWorkspaceClient(settings)
+    sandbox_id = await _require_live_sandbox(e2b, workspace)
+    repo_root = str(workspace.get("repo_root") or "")
+    if not repo_root:
+        raise HTTPException(409, "Workspace has no repo_root. Reconnect.")
+
+    try:
+        result = await run_all_services(e2b, sandbox_id, repo_root)
+    except E2BWorkspaceError as exc:
+        _raise_workspace_http_error(exc, endpoint="run-all services")
+    except Exception as exc:
+        logger.exception("run-all services failed")
+        raise HTTPException(500, f"Failed to start services: {exc}") from exc
+
+    return result.to_dict()
+
+
+@router.post(
+    "/repo-flow/workspaces/{user_id}/chat",
+    summary="Chat-driven component + story editing",
+    description=(
+        "Sends the user's chat message to the LLM with the current component "
+        "and story files as context. The model returns a set of file edits "
+        "which are written back to the sandbox. Vite/Storybook HMR picks up "
+        "the changes and the running preview updates automatically."
+    ),
+)
+async def codespace_chat(
+    user_id: str,
+    req: CodespaceChatRequest,
+    settings: Settings = Depends(get_settings),
+):
+    workspace = await _require_workspace(user_id)
+    e2b = E2BWorkspaceClient(settings)
+    sandbox_id = await _require_live_sandbox(e2b, workspace)
+    repo_root = str(workspace.get("repo_root") or "")
+    if not repo_root:
+        raise HTTPException(409, "Workspace has no repo_root. Reconnect.")
+
+    openrouter = OpenRouterClient(settings)
+    try:
+        result = await process_codespace_chat(
+            e2b=e2b,
+            sandbox_id=sandbox_id,
+            repo_root=repo_root,
+            openrouter=openrouter,
+            model=settings.default_model,
+            user_message=req.message,
+            history=[m.model_dump() for m in req.history],
+        )
+    except OpenRouterError as exc:
+        raise HTTPException(status_code=502, detail=exc.detail) from exc
+    except E2BWorkspaceError as exc:
+        _raise_workspace_http_error(exc, endpoint="codespace chat")
+
+    return result.to_dict()
 
 
 @router.get(

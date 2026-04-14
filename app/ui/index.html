@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Octo Studio — Vibe Coding Platform</title>
+  <title>Octo Canvas — Vibe Coding Platform</title>
   <style>
     :root {
       --bg: #09090b;
@@ -759,6 +759,241 @@
       outline: none;
     }
 
+    /* ── Codespace: Services Status (sidebar) ── */
+    .cs-services-status {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      padding: 0.5rem 0.6rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 0.9rem;
+    }
+    .cs-svc-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .cs-svc-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--text-dim);
+      flex-shrink: 0;
+    }
+    .cs-svc-row[data-state="pending"] .cs-svc-dot { background: var(--warning); animation: pulse 1.2s infinite; }
+    .cs-svc-row[data-state="ready"] .cs-svc-dot { background: var(--success); }
+    .cs-svc-row[data-state="error"] .cs-svc-dot { background: var(--error); }
+    .cs-svc-label { flex: 1; }
+    .cs-svc-port { color: var(--text-dim); font-family: 'SF Mono', monospace; font-size: 0.68rem; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* ── Codespace: Services Mode (chat + preview) ── */
+    .cs-services-panel {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .cs-services-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 0.9rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .cs-services-urls {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .cs-url-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.55rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+    .cs-url-pill .cs-url-label {
+      color: var(--text-dim);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.62rem;
+      letter-spacing: 0.04em;
+    }
+    .cs-url-pill a {
+      color: var(--accent);
+      text-decoration: none;
+      font-family: 'SF Mono', monospace;
+      font-size: 0.68rem;
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cs-url-pill a:hover { text-decoration: underline; }
+
+    .cs-services-actions { display: flex; gap: 0.4rem; }
+
+    .cs-services-body {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .cs-chat-pane {
+      width: 38%;
+      min-width: 300px;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .cs-chat-header {
+      padding: 0.55rem 0.9rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cs-chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.75rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .cs-chat-msg {
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--radius);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      max-width: 90%;
+      word-wrap: break-word;
+    }
+    .cs-chat-msg-system {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      align-self: center;
+      text-align: center;
+      font-size: 0.72rem;
+    }
+    .cs-chat-msg-user {
+      background: var(--accent);
+      color: #fff;
+      align-self: flex-end;
+    }
+    .cs-chat-msg-assistant {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      align-self: flex-start;
+    }
+    .cs-chat-msg-thinking {
+      color: var(--text-dim);
+      font-style: italic;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .cs-chat-msg-error {
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .cs-chat-changes {
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .cs-chat-changes-label {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+    }
+    .cs-chat-change-file {
+      font-family: 'SF Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--success);
+      padding: 0.1rem 0;
+    }
+
+    .cs-chat-input-row {
+      display: flex;
+      gap: 0.4rem;
+      padding: 0.55rem 0.75rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .cs-chat-input {
+      flex: 1;
+      padding: 0.55rem 0.75rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius);
+      font-size: 0.78rem;
+      outline: none;
+    }
+    .cs-chat-input:focus { border-color: var(--accent); }
+
+    .cs-preview-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--surface);
+    }
+
+    .cs-preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .cs-preview-status {
+      font-family: 'SF Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .cs-preview-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #fff;
+    }
+
     /* ── Connection Status ──────────────────── */
     .connection-badge {
       display: flex;
@@ -970,7 +1205,7 @@
       <div class="sidebar-brand">
         <div class="brand">
           <div class="brand-icon">&#x1f419;</div>
-          <h1>Octo <span>Studio</span></h1>
+          <h1>Octo <span>Canvas</span></h1>
         </div>
         <div class="sidebar-links">
           <a href="/docs" target="_blank">API</a>
@@ -1099,6 +1334,27 @@
               </div>
             </div>
 
+            <button class="btn btn-primary btn-block" id="csRunAllBtn" onclick="csRunAllServices()" style="margin-bottom:0.75rem;">
+              Run All My Services
+            </button>
+            <div id="csServicesStatus" class="cs-services-status" style="display:none;">
+              <div class="cs-svc-row" data-svc="frontend">
+                <span class="cs-svc-dot"></span>
+                <span class="cs-svc-label">Frontend</span>
+                <span class="cs-svc-port">:5173</span>
+              </div>
+              <div class="cs-svc-row" data-svc="backend">
+                <span class="cs-svc-dot"></span>
+                <span class="cs-svc-label">Backend</span>
+                <span class="cs-svc-port">:4000</span>
+              </div>
+              <div class="cs-svc-row" data-svc="storybook">
+                <span class="cs-svc-dot"></span>
+                <span class="cs-svc-label">Storybook</span>
+                <span class="cs-svc-port">:6006</span>
+              </div>
+            </div>
+
             <div class="field-label" style="margin-bottom:0.4rem;">Files</div>
             <div class="file-tree" id="csFileTree"></div>
 
@@ -1169,7 +1425,8 @@
 
       <!-- ── Codespace Panel ── -->
       <div class="main-section" data-panel="codespace">
-        <div class="cs-panel">
+        <!-- Editor Mode (default) -->
+        <div class="cs-panel" id="csEditorMode">
           <!-- Editor + Preview split -->
           <div class="cs-split" id="csSplit">
             <!-- Editor -->
@@ -1201,6 +1458,57 @@
             </div>
           </div>
         </div>
+
+        <!-- Services Mode (shown after Run All Services) -->
+        <div class="cs-services-panel" id="csServicesMode" style="display:none;">
+          <div class="cs-services-header">
+            <div class="cs-services-urls">
+              <div class="cs-url-pill cs-url-backend">
+                <span class="cs-url-label">Backend</span>
+                <a id="csBackendUrl" target="_blank" rel="noopener">—</a>
+              </div>
+              <div class="cs-url-pill cs-url-storybook">
+                <span class="cs-url-label">Storybook</span>
+                <a id="csStorybookUrl" target="_blank" rel="noopener">—</a>
+              </div>
+              <div class="cs-url-pill cs-url-frontend">
+                <span class="cs-url-label">Frontend</span>
+                <a id="csFrontendUrl" target="_blank" rel="noopener">—</a>
+              </div>
+            </div>
+            <div class="cs-services-actions">
+              <button class="btn btn-outline btn-sm" onclick="csReloadPreview()">Reload</button>
+              <button class="btn btn-outline btn-sm" onclick="csExitServicesMode()">Back to Editor</button>
+            </div>
+          </div>
+
+          <div class="cs-services-body">
+            <!-- Chat (left) -->
+            <div class="cs-chat-pane">
+              <div class="cs-chat-header">Chat</div>
+              <div class="cs-chat-messages" id="csChatMessages">
+                <div class="cs-chat-msg cs-chat-msg-system">
+                  Services are running. Ask questions or request changes to your app.
+                </div>
+              </div>
+              <div class="cs-chat-input-row">
+                <input class="cs-chat-input" id="csChatInput"
+                       placeholder="Ask about your app..."
+                       onkeydown="if(event.key==='Enter')csChatSend()">
+                <button class="btn btn-primary btn-sm" onclick="csChatSend()">Send</button>
+              </div>
+            </div>
+
+            <!-- Frontend Preview (right) -->
+            <div class="cs-preview-pane">
+              <div class="cs-preview-header">
+                <span>Frontend Preview</span>
+                <span id="csPreviewStatus" class="cs-preview-status">—</span>
+              </div>
+              <iframe class="cs-preview-frame" id="csPreviewFrame"></iframe>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
   </div>
@@ -1229,6 +1537,9 @@
         workspace: null,
         openFiles: [],   // [{ path, content, original }]
         activeFileIdx: -1,
+        services: null,        // { frontend, backend, storybook } after run
+        servicesRunning: false,
+        chatMessages: [],
       },
     };
 
@@ -2177,6 +2488,161 @@
       }
     }
 
+    /* ── Run All Services (frontend + backend + storybook) ── */
+    async function csRunAllServices() {
+      const userId = state.codespace.userId;
+      if (!userId) { toast('Connect a workspace first', 'error'); return; }
+      const btn = document.getElementById('csRunAllBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner spinner-sm"></span> Starting services...';
+
+      // Show sidebar status in pending state
+      const statusEl = document.getElementById('csServicesStatus');
+      statusEl.style.display = 'flex';
+      ['frontend', 'backend', 'storybook'].forEach(svc => {
+        const row = statusEl.querySelector(`[data-svc="${svc}"]`);
+        if (row) row.setAttribute('data-state', 'pending');
+      });
+
+      try {
+        const data = await apiPost(`/repo-flow/workspaces/${userId}/services/run-all`, {});
+        state.codespace.services = data;
+        state.codespace.servicesRunning = true;
+
+        // Update sidebar status
+        ['frontend', 'backend', 'storybook'].forEach(svc => {
+          const row = statusEl.querySelector(`[data-svc="${svc}"]`);
+          if (row) row.setAttribute('data-state', data[svc]?.ready ? 'ready' : 'error');
+        });
+
+        csEnterServicesMode();
+
+        const anyFailed = !data.frontend?.ready || !data.backend?.ready || !data.storybook?.ready;
+        if (anyFailed) {
+          const failed = Object.entries(data)
+            .filter(([_, v]) => v && v.ready === false)
+            .map(([k, _]) => k).join(', ');
+          toast('Some services failed to start: ' + failed, 'error');
+        } else {
+          toast('All services running', 'success');
+        }
+      } catch (err) {
+        ['frontend', 'backend', 'storybook'].forEach(svc => {
+          const row = statusEl.querySelector(`[data-svc="${svc}"]`);
+          if (row) row.setAttribute('data-state', 'error');
+        });
+        toast('Failed to start services: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Run All My Services';
+      }
+    }
+
+    function csEnterServicesMode() {
+      const svc = state.codespace.services;
+      if (!svc) return;
+
+      document.getElementById('csEditorMode').style.display = 'none';
+      document.getElementById('csServicesMode').style.display = 'flex';
+
+      const setPill = (id, info) => {
+        const a = document.getElementById(id);
+        if (!a || !info) return;
+        a.textContent = info.url || '—';
+        a.href = info.url || '#';
+      };
+      setPill('csFrontendUrl', svc.frontend);
+      setPill('csBackendUrl', svc.backend);
+      setPill('csStorybookUrl', svc.storybook);
+
+      const frame = document.getElementById('csPreviewFrame');
+      if (svc.frontend?.url) {
+        frame.src = svc.frontend.url;
+        document.getElementById('csPreviewStatus').textContent =
+          svc.frontend.ready ? 'live' : 'starting...';
+      } else {
+        document.getElementById('csPreviewStatus').textContent = 'unavailable';
+      }
+    }
+
+    function csExitServicesMode() {
+      document.getElementById('csServicesMode').style.display = 'none';
+      document.getElementById('csEditorMode').style.display = 'flex';
+    }
+
+    function csReloadPreview() {
+      const frame = document.getElementById('csPreviewFrame');
+      const url = state.codespace.services?.frontend?.url;
+      if (url) frame.src = url;
+    }
+
+    async function csChatSend() {
+      const input = document.getElementById('csChatInput');
+      const sendBtn = input?.nextElementSibling;
+      const text = input.value.trim();
+      if (!text) return;
+      const userId = state.codespace.userId;
+      if (!userId) { toast('Connect a workspace first', 'error'); return; }
+      input.value = '';
+      input.disabled = true;
+      if (sendBtn) sendBtn.disabled = true;
+
+      const msgs = document.getElementById('csChatMessages');
+
+      const userDiv = document.createElement('div');
+      userDiv.className = 'cs-chat-msg cs-chat-msg-user';
+      userDiv.textContent = text;
+      msgs.appendChild(userDiv);
+      state.codespace.chatMessages.push({ role: 'user', content: text });
+
+      const thinkingDiv = document.createElement('div');
+      thinkingDiv.className = 'cs-chat-msg cs-chat-msg-assistant cs-chat-msg-thinking';
+      thinkingDiv.innerHTML = '<span class="spinner spinner-sm"></span> Analyzing components...';
+      msgs.appendChild(thinkingDiv);
+      msgs.scrollTop = msgs.scrollHeight;
+
+      try {
+        const history = state.codespace.chatMessages
+          .slice(0, -1)   // exclude the just-added user turn; server adds it
+          .map(m => ({ role: m.role, content: m.content }));
+        const data = await apiPost(`/repo-flow/workspaces/${userId}/chat`, {
+          message: text,
+          history,
+        });
+
+        thinkingDiv.classList.remove('cs-chat-msg-thinking');
+        thinkingDiv.textContent = data.reply || 'Done.';
+
+        const changed = Array.isArray(data.files_changed) ? data.files_changed : [];
+        if (changed.length) {
+          const changesEl = document.createElement('div');
+          changesEl.className = 'cs-chat-changes';
+          changesEl.innerHTML = '<div class="cs-chat-changes-label">Files updated</div>'
+            + changed.map(f => `<div class="cs-chat-change-file">${esc(f)}</div>`).join('');
+          thinkingDiv.appendChild(changesEl);
+        }
+
+        state.codespace.chatMessages.push({
+          role: 'assistant',
+          content: data.reply || 'Done.',
+        });
+
+        // Nudge the preview iframe so HMR/fresh builds are visible immediately.
+        if (changed.length) {
+          setTimeout(csReloadPreview, 600);
+        }
+      } catch (err) {
+        thinkingDiv.classList.remove('cs-chat-msg-thinking');
+        thinkingDiv.classList.add('cs-chat-msg-error');
+        thinkingDiv.textContent = 'Error: ' + (err.message || err);
+      } finally {
+        input.disabled = false;
+        if (sendBtn) sendBtn.disabled = false;
+        input.focus();
+        msgs.scrollTop = msgs.scrollHeight;
+      }
+    }
+
     async function csDisconnect() {
       if (!state.codespace.userId) return;
       if (!confirm('Disconnect workspace? This will stop the sandbox.')) return;
@@ -2191,6 +2657,12 @@
       state.codespace.userId = null;
       state.codespace.openFiles = [];
       state.codespace.activeFileIdx = -1;
+      state.codespace.services = null;
+      state.codespace.servicesRunning = false;
+      state.codespace.chatMessages = [];
+      document.getElementById('csServicesStatus').style.display = 'none';
+      document.getElementById('csServicesMode').style.display = 'none';
+      document.getElementById('csEditorMode').style.display = 'flex';
       csSaveState();
       document.getElementById('csActive').style.display = 'none';
       document.getElementById('csConnect').style.display = 'block';

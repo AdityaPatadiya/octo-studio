@@ -52,3 +52,16 @@ class RunCommandRequest(BaseModel):
         default=None,
         description="Optional subdirectory path relative to repository root",
     )
+
+
+class CodespaceChatMessage(BaseModel):
+    role: str = Field(..., description="'user' or 'assistant'")
+    content: str = Field(..., description="Message content")
+
+
+class CodespaceChatRequest(BaseModel):
+    message: str = Field(..., min_length=1, description="User chat message")
+    history: list[CodespaceChatMessage] = Field(
+        default_factory=list,
+        description="Prior chat turns for multi-turn context",
+    )
